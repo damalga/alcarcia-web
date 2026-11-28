@@ -1,3 +1,4 @@
-# SPA fallback: /about serves the same index.html so React can open the About modal
-# (URL stays as /about; Netlify prerender will capture the rendered content per route)
+# SPA fallback: /about and /radio serve the same index.html
+# (URL stays as /about or /radio; Netlify prerender can capture each route)
 /about   /index.html   200
+/radio   /index.html   200
