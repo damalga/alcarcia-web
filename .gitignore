@@ -3,3 +3,8 @@ node_modules/*
 dist
 dist/*
 GEO-AUDIT-REPORT.md
+.env
+.env.local
+radio-server/.env
+radio-server/music/*
+!radio-server/music/.gitkeep

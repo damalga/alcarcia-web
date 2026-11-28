@@ -47,6 +47,24 @@ main {
         li {
           margin-bottom: 0.4rem;
         }
+        .tracklist {
+          counter-reset: track;
+          li {
+            counter-increment: track;
+            > a::before,
+            > span::before {
+              content: counter(track, decimal-leading-zero) ". ";
+            }
+          }
+          &.tracklist--numeric {
+            li {
+              > a::before,
+              > span::before {
+                content: none;
+              }
+            }
+          }
+        }
       }
     }
     .release-row {

@@ -55,7 +55,9 @@ function absoluteImage(cover) {
 }
 
 function stripTrackNumber(title) {
-  return title.replace(/^\d+\.\s*/, "").trim();
+  const trimmed = title.trim();
+  const stripped = trimmed.replace(/^\d+\.\s*/, "").trim();
+  return stripped || trimmed;
 }
 
 function buildTrack(t, i) {

@@ -1,0 +1,12 @@
+FROM alpine:3.21
+
+RUN apk add --no-cache icecast \
+    && mkdir -p /var/log/icecast \
+    && ln -sf /dev/stdout /var/log/icecast/access.log \
+    && ln -sf /dev/stderr /var/log/icecast/error.log \
+    && chown -R icecast:icecast /var/log/icecast
+
+USER icecast
+EXPOSE 8000
+
+CMD ["icecast", "-c", "/etc/icecast.xml"]

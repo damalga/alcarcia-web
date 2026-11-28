@@ -1,0 +1,35 @@
+services:
+  icecast:
+    build:
+      context: .
+      dockerfile: Dockerfile.icecast
+    container_name: alcarcia-icecast
+    restart: unless-stopped
+    ports:
+      # Localhost-only: expose externally via cloudflared Tunnel
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./icecast.xml:/etc/icecast.xml:ro,z
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8000/status-json.xsl >/dev/null 2>&1 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+  liquidsoap:
+    image: savonet/liquidsoap:v2.2.5
+    container_name: alcarcia-liquidsoap
+    restart: unless-stopped
+    depends_on:
+      icecast:
+        condition: service_healthy
+    environment:
+      ICECAST_SOURCE_PASSWORD: ${ICECAST_SOURCE_PASSWORD:-CHANGE_ME_SOURCE_PASSWORD}
+    volumes:
+      - ./radio.liq:/radio.liq:ro,z
+      # Lowercase :z shares the SELinux label on Rocky Linux 9 so Navidrome keeps access to /mnt/Music
+      - ${MUSIC_DIR:-/mnt/Music}:/music:ro,z
+    command: ["/radio.liq"]
+    mem_limit: 384m

@@ -1,60 +1,55 @@
+const SOCIAL_LINKS = [
+  {
+    href: "https://github.com/damalga/alcarcia-web",
+    title: "alcarcia-web source code on GitHub",
+    label: "GitHub",
+  },
+  {
+    href: "https://alcatapes.bandcamp.com/",
+    title: "Alcarcia on Bandcamp",
+    label: "Bandcamp",
+  },
+  {
+    href: "https://soundcloud.com/alcarcia",
+    title: "Alcarcia on Soundcloud",
+    label: "Soundcloud",
+  },
+  {
+    href: "https://www.discogs.com/artist/6426813-Alcarcia",
+    title: "Alcarcia on Discogs",
+    label: "Discogs",
+  },
+  {
+    href: "https://bsky.app/profile/alcarciandamalga.bsky.social",
+    title: "Alcarcia on Bluesky",
+    label: "Bluesky",
+  },
+];
+
 function Footer() {
   return (
     <footer>
-      <section className="rrss">
+      <nav className="rrss" aria-label="External links">
         <ul className="rrss-list">
-          <li className="rs">
-            <a
-              href="https://github.com/damalga/alcarcia-web"
-              title="alcarcia-web source code on GitHub"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              GitHub
-            </a>
-          </li>
-          <li className="rs">
-            <a
-              href="https://alcatapes.bandcamp.com/"
-              title="Alcarcia on Bandcamp"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Bandcamp
-            </a>
-          </li>
-          <li className="rs">
-            <a
-              href="https://soundcloud.com/alcarcia"
-              title="Alcarcia on Soundcloud"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Soundcloud
-            </a>
-          </li>
-          <li className="rs">
-            <a
-              href="https://www.discogs.com/artist/6426813-Alcarcia"
-              title="Alcarcia on Discogs"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Discogs
-            </a>
-          </li>
-          <li className="rs">
-            <a
-              href="https://bsky.app/profile/alcarciandamalga.bsky.social"
-              title="Alcarcia on Bluesky"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Bluesky
-            </a>
-          </li>
+          {SOCIAL_LINKS.map((item, idx) => (
+            <li className="rs" key={item.label}>
+              {idx > 0 && (
+                <span className="rrss-sep" aria-hidden="true">
+                  {" · "}
+                </span>
+              )}
+              <a
+                href={item.href}
+                title={item.title}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
         </ul>
-      </section>
+      </nav>
     </footer>
   );
 }
