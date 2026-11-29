@@ -75,20 +75,6 @@ def folder_artist(filepath) =
   end
 end
 
-def folder_album(filepath) =
-  parent = clean_spaces(path.basename(path.dirname(filepath)))
-  if parent == "" or parent == "music" or parent == "/" then
-    "Alcarcia Radio"
-  else
-    parts = r/\s+-\s+/.split(parent)
-    if list.length(parts) >= 2 then
-      clean_spaces(string.concat(separator=" - ", list.tl(parts)))
-    else
-      parent
-    end
-  end
-end
-
 def clean_artist_title(filepath, raw_artist, raw_title) =
   raw_artist = trim(raw_artist)
   raw_title = trim(raw_title)
@@ -119,8 +105,9 @@ def clean_artist_title(filepath, raw_artist, raw_title) =
     title := clean_spaces(strip_track_prefix(strip_mastering_suffix(raw_title)))
   end
 
-  # Replace label-as-artist (e.g. ALCATAPES) with actual track artist
-  if string.case(lower=true, artist()) == "alcatapes" then
+  # Replace label/compilation placeholders (e.g. ALCATAPES, VA) with actual track artist
+  low_artist = string.case(lower=true, artist())
+  if low_artist == "alcatapes" or low_artist == "va" or low_artist == "various artists" then
     parts = r/\s+-\s+/.split(title())
     if list.length(parts) >= 2 then
       artist := clean_spaces(list.hd(default="", parts))
@@ -143,47 +130,13 @@ def clean_artist_title(filepath, raw_artist, raw_title) =
   }
 end
 
-def folder_label(filepath) =
-  dir = ref(path.dirname(filepath))
-  label = ref("")
-  keep_going = ref(true)
-  while keep_going() and dir() != "/" and dir() != "." and dir() != "" and dir() != "/music" do
-    parent = path.dirname(dir())
-    if parent == "/music" then
-      label := clean_spaces(path.basename(dir()))
-      keep_going := false
-    elsif parent == dir() then
-      keep_going := false
-    else
-      dir := parent
-    end
-  end
-  if label() != "" then
-    label()
-  else
-    "Alcarcia Radio"
-  end
-end
-
 def build_track_meta(fname, m) =
   cleaned = clean_artist_title(fname, m["artist"], m["title"])
-  raw_album = clean_spaces(m["album"])
-
-  album =
-    if raw_album != "" then
-      raw_album
-    else
-      folder_album(fname)
-    end
-
-  label = folder_label(fname)
   dur = request.duration(fname) ?? 0.
 
   {
     title = cleaned.title,
     artist = cleaned.artist,
-    album = album,
-    label = label,
     duration = dur
   }
 end
@@ -302,8 +255,6 @@ music.on_track(fun(m) -> begin
     current_list := [{
       title = meta.title,
       artist = meta.artist,
-      album = meta.album,
-      label = meta.label,
       duration = meta.duration,
       started_at = time()
     }]
