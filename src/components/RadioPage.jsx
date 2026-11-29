@@ -24,7 +24,6 @@ function RadioPage({ isRadioSubdomain, onBackHome }) {
     duration,
     totalDuration,
     mode,
-    hasLiveStream,
     hasLiveTracklist,
     listeners,
     liveUpcoming,
@@ -36,7 +35,6 @@ function RadioPage({ isRadioSubdomain, onBackHome }) {
     volume,
     isMuted,
     togglePlay,
-    resync,
     setVolume,
     toggleMute,
   } = useRadio();
@@ -82,19 +80,13 @@ function RadioPage({ isRadioSubdomain, onBackHome }) {
 
       <main className="radio-page__main">
         <section className="radio-deck">
-          <div className="radio-deck__cover-wrap">
-            <img
-              src={currentTrack?.cover || "/img/webp/cover6.webp"}
-              alt={currentTrack?.album || "Alcarcia Radio cover"}
-              className="radio-deck__cover"
-            />
-            <span className="radio-deck__tag">
-              {isLoading ? "CONNECTING" : isPlaying ? "ON AIR" : "STANDBY"}
-            </span>
-          </div>
-
           <div className="radio-deck__info">
-            <p className="radio-deck__eyebrow">NOW PLAYING</p>
+            <div className="radio-deck__top">
+              <p className="radio-deck__eyebrow">NOW PLAYING</p>
+              <span className="radio-deck__tag">
+                {isLoading ? "CONNECTING" : isPlaying ? "ON AIR" : "STANDBY"}
+              </span>
+            </div>
             <h2 className="radio-deck__title">{currentTrack?.title || "Cargando emisión…"}</h2>
             <p className="radio-deck__artist">
               {currentTrack?.artist || "Alcarcia"}
@@ -108,15 +100,6 @@ function RadioPage({ isRadioSubdomain, onBackHome }) {
                 onClick={togglePlay}
               >
                 {isLoading ? "SYNCING…" : isPlaying ? "❚❚ PAUSE" : "▶ TUNE IN"}
-              </button>
-
-              <button
-                type="button"
-                className="radio-deck__action"
-                onClick={resync}
-                title="Resynchronize with live clock / stream"
-              >
-                ↻ {hasLiveStream ? "RECONNECT LIVE" : "SYNC LIVE"}
               </button>
 
               <div className="radio-deck__volume">

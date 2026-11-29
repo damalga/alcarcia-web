@@ -215,33 +215,45 @@
         }
     }
     .alcarcia-radio {
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
+        min-height: 2.5rem;
         .radio-controls {
-            order: 1;
-        }
-        .radio-volume {
-            order: 2;
-            margin-left: auto;
-            border-left: $light-gray solid 0.05rem;
-            .radio-volume-slider {
-                width: 4.5rem;
+            .radio-play-btn {
+                padding: 0.55rem 0.75rem;
+                font-size: 0.85rem;
             }
         }
+        .radio-volume {
+            display: none;
+        }
         .radio-info {
-            order: 3;
-            flex-basis: 100%;
-            border-top: $light-gray solid 0.05rem;
-            gap: 0.6rem;
-            padding: 0.55rem 0.85rem;
+            gap: 0.55rem;
+            padding: 0.55rem 0.75rem;
             .radio-brand,
             .radio-time {
                 display: none;
+            }
+            .radio-now-playing,
+            .radio-status,
+            .radio-page-link {
+                font-size: 0.85rem;
             }
         }
     }
 }
 
 @media (max-width: 560px) {
+    .alcarcia-radio {
+        .radio-info {
+            gap: 0.45rem;
+            padding: 0.55rem 0.65rem;
+            .radio-status {
+                .radio-status-text {
+                    display: none;
+                }
+            }
+        }
+    }
     header {
         .section-1 {
             p {

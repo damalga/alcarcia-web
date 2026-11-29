@@ -171,7 +171,7 @@ export function RadioProvider({ children }) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
-  const [volume, setVolumeState] = useState(0.85);
+  const [volume, setVolumeState] = useState(0.8);
   const [isMuted, setIsMuted] = useState(false);
   const [nowTick, setNowTick] = useState(() => Date.now());
   const [liveMeta, setLiveMeta] = useState(null);
