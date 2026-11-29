@@ -19,7 +19,6 @@ function RadioPage({ isRadioSubdomain, onBackHome }) {
     playlistLoaded,
     schedule,
     currentTrack,
-    currentIndex,
     elapsed,
     duration,
     totalDuration,
@@ -49,6 +48,9 @@ function RadioPage({ isRadioSubdomain, onBackHome }) {
 
   const hasTrackProgress = duration > 0;
   const progressPct = hasTrackProgress ? Math.min(100, (elapsed / duration) * 100) : 0;
+  const upcomingTracks = liveUpcoming.slice(0, 9);
+  const lastPlayed = liveHistory.slice(0, 1);
+  const fallbackTracks = schedule.slice(0, 10);
 
   const handleBack = (e) => {
     if (isRadioSubdomain || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
@@ -60,7 +62,9 @@ function RadioPage({ isRadioSubdomain, onBackHome }) {
     <div className="radio-page">
       <header className="radio-page__header">
         <section className="section-1">
-          <h1>Alcaradio</h1>
+          <a href={homeHref} className="radio-page__back" onClick={handleBack}>
+            ← ALCARCIA.COM
+          </a>
           <p className="radio-page__mode">
             <span
               className={`radio-dot ${isPlaying ? (mode === "live" ? "is-live" : "is-on-air") : ""}`}
@@ -72,21 +76,14 @@ function RadioPage({ isRadioSubdomain, onBackHome }) {
                 : "24/7 ARCHIVE ROTATION"}
             </span>
           </p>
-          <a href={homeHref} className="radio-page__back" onClick={handleBack}>
-            ← ALCARCIA.COM
-          </a>
+          <h1>Alcaradio</h1>
         </section>
       </header>
 
       <main className="radio-page__main">
         <section className="radio-deck">
           <div className="radio-deck__info">
-            <div className="radio-deck__top">
-              <p className="radio-deck__eyebrow">NOW PLAYING</p>
-              <span className="radio-deck__tag">
-                {isLoading ? "CONNECTING" : isPlaying ? "ON AIR" : "STANDBY"}
-              </span>
-            </div>
+            <p className="radio-deck__eyebrow">NOW PLAYING</p>
             <h2 className="radio-deck__title">{currentTrack?.title || "Cargando emisión…"}</h2>
             <p className="radio-deck__artist">
               {currentTrack?.artist || "Alcarcia"}
@@ -99,27 +96,33 @@ function RadioPage({ isRadioSubdomain, onBackHome }) {
                 className={`radio-deck__play ${isPlaying ? "is-playing" : ""}`}
                 onClick={togglePlay}
               >
-                {isLoading ? "SYNCING…" : isPlaying ? "❚❚ PAUSE" : "▶ TUNE IN"}
+                <span className="radio-deck__play-icon" aria-hidden="true">
+                  {isLoading ? "…" : isPlaying ? "❚❚" : "▶"}
+                </span>
+                <span className="radio-deck__play-label">
+                  {isLoading ? "SYNCING" : isPlaying ? "PAUSE" : "TUNE IN"}
+                </span>
               </button>
 
               <div className="radio-deck__volume">
                 <button
                   type="button"
-                  className="radio-deck__mute"
+                  className="radio-mute-btn"
                   onClick={toggleMute}
-                  aria-label={isMuted || volume === 0 ? "Unmute" : "Mute"}
+                  aria-pressed={isMuted}
+                  aria-label={isMuted || volume === 0 ? "Unmute radio" : "Mute radio"}
                 >
-                  {isMuted || volume === 0 ? "MUTED" : `VOL ${Math.round(volume * 100)}%`}
+                  {isMuted || volume === 0 ? "MUTE" : "VOL"}
                 </button>
                 <input
                   type="range"
+                  className="radio-volume-slider"
                   min="0"
                   max="1"
                   step="0.02"
                   value={isMuted ? 0 : volume}
                   onChange={(e) => setVolume(e.target.value)}
-                  aria-label="Volume"
-                  className="radio-range"
+                  aria-label="Radio volume"
                 />
               </div>
             </div>
@@ -169,7 +172,7 @@ function RadioPage({ isRadioSubdomain, onBackHome }) {
                 {hasLiveTracklist
                   ? liveTotalTracks
                     ? `${liveTotalTracks} TRACKS IN ROTATION`
-                    : `${liveUpcoming.length + 1} IN QUEUE`
+                    : `${upcomingTracks.length + 1} IN QUEUE`
                   : "LIVE STREAM"}
               </span>
             </div>
@@ -201,7 +204,7 @@ function RadioPage({ isRadioSubdomain, onBackHome }) {
                 </span>
               </li>
 
-              {liveUpcoming.map((track, idx) => (
+              {upcomingTracks.map((track, idx) => (
                 <li
                   key={`up-${idx}-${track.artist}-${track.title}`}
                   className="radio-track"
@@ -229,16 +232,13 @@ function RadioPage({ isRadioSubdomain, onBackHome }) {
               ))}
             </ol>
 
-            {liveHistory.length > 0 && (
+            {lastPlayed.length > 0 && (
               <>
                 <div className="radio-tracklist__subhead">
-                  <h4>RECENTLY PLAYED</h4>
-                  <span className="radio-tracklist__summary">
-                    {liveHistory.length} {liveHistory.length === 1 ? "TRACK" : "TRACKS"}
-                  </span>
+                  <h4>LAST PLAYED</h4>
                 </div>
                 <ol className="radio-tracklist__items">
-                  {liveHistory.map((item, idx) => (
+                  {lastPlayed.map((item, idx) => (
                     <li
                       key={`hist-${idx}-${item.startedAt || idx}-${item.title}`}
                       className="radio-track radio-track--history"
@@ -268,9 +268,9 @@ function RadioPage({ isRadioSubdomain, onBackHome }) {
               </>
             )}
 
-            {!hasLiveTracklist && liveHistory.length === 0 && (
+            {!hasLiveTracklist && lastPlayed.length === 0 && (
               <p className="radio-tracklist__empty">
-                La cola en directo y el historial reciente se actualizarán automáticamente con cada pista.
+                La cola en directo y el último tema reproducido se actualizarán automáticamente con cada pista.
               </p>
             )}
           </section>
@@ -285,13 +285,12 @@ function RadioPage({ isRadioSubdomain, onBackHome }) {
 
             {!playlistLoaded ? (
               <p className="radio-tracklist__empty">Cargando tracklist…</p>
-            ) : playlist.length === 0 ? (
+            ) : fallbackTracks.length === 0 ? (
               <p className="radio-tracklist__empty">No hay pistas configuradas en la rotación.</p>
             ) : (
               <ol className="radio-tracklist__items">
-                {playlist.map((track, idx) => {
-                  const isCurrent = idx === currentIndex;
-                  const sched = schedule.find((s) => s.playlistIndex === idx);
+                {fallbackTracks.map((track, idx) => {
+                  const isCurrent = track.isCurrent;
                   return (
                     <li
                       key={track.id || track.src}
@@ -319,8 +318,8 @@ function RadioPage({ isRadioSubdomain, onBackHome }) {
                       <span className="radio-track__eta">
                         {isCurrent
                           ? "ON AIR"
-                          : sched && sched.startsIn > 0
-                            ? `+${formatTime(sched.startsIn)}`
+                          : track.startsIn > 0
+                            ? `+${formatTime(track.startsIn)}`
                             : "ARCHIVE"}
                       </span>
 

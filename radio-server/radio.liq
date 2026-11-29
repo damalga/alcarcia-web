@@ -14,8 +14,8 @@ state_file = environment.get(
 )
 
 audio_exts = ["mp3", "flac", "ogg", "opus", "wav", "m4a", "aac", "aif", "aiff"]
-upcoming_limit = 8
-history_limit = 15
+upcoming_limit = 9
+history_limit = 1
 
 def is_audio_file(f) =
   if file.is_directory(f) then

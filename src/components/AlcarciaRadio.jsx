@@ -74,7 +74,6 @@ function AlcarciaRadio({ onOpenRadioPage }) {
       </div>
 
       <div className="radio-info">
-        <span className="radio-brand">ALCARADIO</span>
         <span
           className={`radio-status ${statusClass}`}
           role="status"
@@ -83,14 +82,16 @@ function AlcarciaRadio({ onOpenRadioPage }) {
           <span className="radio-status-dot" aria-hidden="true" />
           <span className="radio-status-text">{statusLabel}</span>
         </span>
-        <span className="radio-now-playing" title={trackLabel}>
-          {trackLabel}
-        </span>
-        {duration > 0 && (
-          <span className="radio-time">
-            {formatTime(elapsed)} / {formatTime(duration)}
+        <div className="radio-track-meta">
+          <span className="radio-now-playing" title={trackLabel}>
+            {trackLabel}
           </span>
-        )}
+          {duration > 0 && (
+            <span className="radio-time">
+              {formatTime(elapsed)} / {formatTime(duration)}
+            </span>
+          )}
+        </div>
         {hasLiveStream && mode === "fallback" && isPlaying && (
           <button
             type="button"
@@ -106,9 +107,9 @@ function AlcarciaRadio({ onOpenRadioPage }) {
           onClick={handleOpenRadio}
           target={isExternal ? "_blank" : undefined}
           rel={isExternal ? "noopener noreferrer" : undefined}
-          title="Abrir página de radio y tracklist"
+          title="Abrir Alcaradio y tracklist"
         >
-          <span className="radio-link-text">TRACKLIST</span>
+          <span className="radio-link-text">ALCARADIO</span>
           <span className="radio-link-arrow" aria-hidden="true">↗</span>
         </a>
       </div>
