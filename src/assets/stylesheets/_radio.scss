@@ -48,206 +48,309 @@
 }
 
 // =========================================
-// Floating radio player (alcarcia.com)
+// Sticky radio bar (alcarcia.com)
 // =========================================
-.radio-float {
-  position: fixed;
-  right: 1rem;
-  bottom: 1rem;
-  z-index: 900;
-  width: 360px;
-  max-width: calc(100vw - 2rem);
-  background: rgba(8, 8, 8, 0.96);
-  border: $light-gray solid 0.05rem;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
-  color: $light-gray;
+.alcarcia-radio {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-height: 2.75rem;
+  background-color: $mid-gray;
+  border-bottom: $light-gray solid 0.05rem;
 
-  &--minimized {
-    width: auto;
-    display: flex;
-    align-items: stretch;
-  }
-
-  &__chip-expand {
+  .radio-controls,
+  .radio-info,
+  .radio-volume {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.55rem 0.85rem;
-    background: transparent;
-    border: none;
-    color: $light-gray;
-    font-family: "antoniobold";
-    font-size: 0.85rem;
-    letter-spacing: 0.08em;
-
-    &:hover {
-      color: $alca-yellow;
-    }
   }
 
-  &__top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding: 0.4rem 0.65rem;
-    border-bottom: $light-gray solid 0.05rem;
-    background: $mid-gray;
-  }
-
-  &__badge {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-    min-width: 0;
-  }
-
-  &__status {
-    font-family: "antoniobold";
-    font-size: 0.78rem;
-    letter-spacing: 0.08em;
-    color: $light-gray;
-    white-space: nowrap;
-  }
-
-  &__top-actions {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
+  .radio-controls {
+    border-right: $light-gray solid 0.05rem;
     flex-shrink: 0;
-  }
 
-  &__link {
-    font-family: "antonioregular";
-    font-size: 0.75rem;
-    letter-spacing: 0.06em;
-    color: $alca-yellow;
-    text-decoration: none;
+    .radio-play-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      height: 100%;
+      padding: 0.6rem 1rem;
+      margin: 0;
+      background: transparent;
+      border: none;
+      color: $light-gray;
+      font-family: "antoniobold";
+      font-size: 0.9rem;
+      line-height: 1.2;
+      letter-spacing: 0.06em;
+      transition:
+        background-color 0.2s ease,
+        color 0.2s ease;
 
-    &:hover {
-      text-decoration: underline;
-      color: $alca-yellow;
-    }
-  }
+      .radio-play-icon,
+      .radio-play-label {
+        display: inline-flex;
+        align-items: center;
+        color: inherit;
+        font-family: inherit;
+        font-size: inherit;
+        line-height: 1.2;
+      }
 
-  &__icon-btn {
-    background: transparent;
-    border: none;
-    color: $light-gray;
-    font-family: "antoniobold";
-    font-size: 0.9rem;
-    line-height: 1;
-    padding: 0.15rem 0.3rem;
+      .radio-play-icon {
+        font-size: 0.75rem;
+      }
 
-    &:hover {
-      color: $alca-yellow;
-    }
-  }
-
-  &__body {
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
-    padding: 0.65rem;
-  }
-
-  &__btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    background: transparent;
-    border: $light-gray solid 0.05rem;
-    color: $light-gray;
-    font-family: "antoniobold";
-    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-
-    &--play {
-      width: 38px;
-      height: 38px;
-      flex-shrink: 0;
-      font-size: 0.95rem;
+      .radio-play-label {
+        transform: translateY(0.11em);
+      }
 
       &:hover,
-      &.is-playing {
-        background: $alca-yellow;
+      &:focus-visible {
+        background-color: $alca-yellow;
         color: $dark-gray;
-        border-color: $alca-yellow;
+        outline: none;
+      }
+
+      &.is-playing {
+        color: $alca-yellow;
+
+        &:hover,
+        &:focus-visible {
+          background-color: $alca-yellow;
+          color: $dark-gray;
+        }
       }
     }
   }
 
-  &--minimized &__btn--play {
-    border: none;
-    border-right: $light-gray solid 0.05rem;
-  }
-
-  &__meta {
+  .radio-info {
     flex: 1;
     min-width: 0;
-  }
+    gap: 0.9rem;
+    padding: 0.6rem 1rem;
 
-  &__title {
-    font-family: "antonioregular";
-    font-size: 0.98rem;
-    line-height: 1.2;
-    color: $light-gray;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  &__sub {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    margin-top: 0.2rem;
-
-    span {
-      font-family: "antoniolight";
-      font-size: 0.78rem;
-      color: $alien-gray;
+    .radio-brand {
+      display: inline-flex;
+      align-items: center;
+      font-family: "antoniobold";
+      font-size: 0.9rem;
+      line-height: 1.2;
+      letter-spacing: 0.06em;
+      color: $light-gray;
       white-space: nowrap;
+      flex-shrink: 0;
+      transform: translateY(0.11em);
+    }
+
+    .radio-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-family: "antonioregular";
+      font-size: 0.9rem;
+      line-height: 1.2;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      color: $alien-gray;
+
+      .radio-status-dot {
+        display: inline-block;
+        width: 0.42rem;
+        height: 0.42rem;
+        border-radius: 50%;
+        border: 1px solid currentColor;
+        background: transparent;
+        flex-shrink: 0;
+      }
+
+      .radio-status-text {
+        color: inherit;
+        font-family: inherit;
+        font-size: inherit;
+        line-height: 1.2;
+        transform: translateY(0.11em);
+      }
+
+      &--live {
+        color: $poly-red;
+
+        .radio-status-dot {
+          background: $poly-red;
+        }
+      }
+
+      &--fallback {
+        color: $alca-yellow;
+
+        .radio-status-dot {
+          background: $alca-yellow;
+        }
+      }
+
+      &--connecting {
+        color: $light-gray;
+      }
+    }
+
+    .radio-now-playing {
+      flex: 1;
+      min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: "antoniolight";
+      font-size: 0.9rem;
+      line-height: 1.2;
+      color: $light-gray;
+      transform: translateY(0.11em);
+    }
+
+    .radio-time {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+      font-family: "antoniolight";
+      font-size: 0.9rem;
+      line-height: 1.2;
+      color: $alien-gray;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      transform: translateY(0.11em);
+    }
+
+    .radio-return-live {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+      background: transparent;
+      border: none;
+      padding: 0;
+      margin: 0;
+      color: $poly-red;
+      font-family: "antonioregular";
+      font-size: 0.9rem;
+      line-height: 1.2;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      transform: translateY(0.11em);
+      transition: color 0.2s ease;
+
+      &:hover,
+      &:focus-visible {
+        color: $alca-yellow;
+        outline: none;
+      }
+    }
+
+    .radio-page-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      flex-shrink: 0;
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: $light-gray;
+      font-family: "antonioregular";
+      font-size: 0.9rem;
+      line-height: 1.2;
+      letter-spacing: 0.06em;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color 0.2s ease;
+
+      .radio-link-text,
+      .radio-link-arrow {
+        color: inherit;
+        font-family: inherit;
+        font-size: inherit;
+        line-height: 1.2;
+      }
+
+      .radio-link-text {
+        transform: translateY(0.11em);
+      }
+
+      &:hover,
+      &:focus-visible {
+        color: $alca-yellow;
+        outline: none;
+      }
     }
   }
 
-  &__time {
-    font-variant-numeric: tabular-nums;
+  .radio-volume {
     flex-shrink: 0;
-  }
+    gap: 0.55rem;
+    padding: 0.6rem 1rem;
+    border-left: $light-gray solid 0.05rem;
 
-  &__volume {
-    display: flex;
-    align-items: center;
-    gap: 0.3rem;
-    flex-shrink: 0;
-  }
+    .radio-mute-btn {
+      display: inline-flex;
+      align-items: center;
+      background: transparent;
+      border: none;
+      padding: 0;
+      margin: 0;
+      color: $light-gray;
+      font-family: "antonioregular";
+      font-size: 0.9rem;
+      line-height: 1.2;
+      letter-spacing: 0.06em;
+      min-width: 2.3rem;
+      text-align: left;
+      transform: translateY(0.11em);
+      transition: color 0.2s ease;
 
-  &__error {
-    padding: 0.35rem 0.65rem;
-    border-top: $light-gray solid 0.05rem;
-    font-family: "antoniolight";
-    font-size: 0.78rem;
-    color: $alca-yellow;
-    background: rgba(200, 20, 20, 0.2);
-  }
+      &:hover,
+      &:focus-visible {
+        color: $alca-yellow;
+        outline: none;
+      }
+    }
 
-  &__progress {
-    height: 3px;
-    width: 100%;
-    background: rgba(244, 244, 244, 0.12);
-    overflow: hidden;
-  }
+    .radio-volume-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      margin: 0;
+      width: 5.5rem;
+      height: 0.12rem;
+      background: $alien-gray;
+      outline: none;
 
-  &__progress-bar {
-    height: 100%;
-    background: $alca-yellow;
-    transition: width 0.5s linear;
+      &::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 0.65rem;
+        height: 0.65rem;
+        background: $light-gray;
+        border: none;
+        transition: background-color 0.15s ease;
+      }
 
-    &.is-live {
-      background: $poly-red;
+      &::-moz-range-thumb {
+        width: 0.65rem;
+        height: 0.65rem;
+        background: $light-gray;
+        border: none;
+        border-radius: 0;
+        transition: background-color 0.15s ease;
+      }
+
+      &:hover,
+      &:focus-visible {
+        &::-webkit-slider-thumb {
+          background: $alca-yellow;
+        }
+        &::-moz-range-thumb {
+          background: $alca-yellow;
+        }
+      }
     }
   }
 }
@@ -261,41 +364,43 @@
   flex-direction: column;
 
   &__header {
-    display: flex;
-    align-items: stretch;
-    justify-content: space-between;
-    border-bottom: $light-gray solid 0.05rem;
-  }
+    .section-1 {
+      align-items: stretch;
+      min-height: 6.5rem;
 
-  &__brand {
-    display: flex;
-    align-items: center;
-    gap: 1.25rem;
-    padding: 1rem;
-    flex: 1;
-    flex-wrap: wrap;
+      h1 {
+        display: flex;
+        align-items: center;
+      }
 
-    h1 {
-      font-size: 2.6rem;
-      line-height: 1;
+      p.radio-page__mode {
+        display: flex;
+        align-items: center;
+        flex: 1;
+        width: auto;
+        gap: 0.55rem;
+        padding: 1rem;
+        margin: 0;
+        border: none;
+        letter-spacing: 0.06em;
+        color: $light-gray;
+
+        .radio-page__mode-text {
+          color: inherit;
+          font-family: inherit;
+          font-size: inherit;
+          transform: translateY(0.08em);
+        }
+      }
     }
-  }
-
-  &__mode {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.3rem 0.6rem;
-    border: $light-gray solid 0.05rem;
-    font-family: "antoniobold";
-    font-size: 0.85rem;
-    letter-spacing: 0.08em;
-    color: $light-gray;
   }
 
   &__back {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    min-width: 10%;
+    flex-shrink: 0;
     padding: 1rem 1.25rem;
     border-left: $light-gray solid 0.05rem;
     font-family: "antoniobold";
@@ -677,30 +782,22 @@
 }
 
 @media (max-width: 720px) {
-  .radio-float {
-    right: 0.75rem;
-    bottom: 0.75rem;
-    width: calc(100vw - 1.5rem);
-
-    &--minimized {
-      width: auto;
-    }
-
-    &__volume .radio-range {
-      display: none;
-    }
-  }
-
   .radio-page {
     &__header {
-      flex-direction: column;
-    }
+      .section-1 {
+        display: block;
+        min-height: auto;
 
-    &__brand h1 {
-      font-size: 2rem;
+        p.radio-page__mode {
+          width: 100%;
+        }
+      }
     }
 
     &__back {
+      display: flex;
+      width: 100%;
+      justify-content: flex-start;
       border-left: none;
       border-top: $light-gray solid 0.05rem;
     }

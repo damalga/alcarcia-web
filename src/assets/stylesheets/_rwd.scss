@@ -214,6 +214,31 @@
             border-bottom: $light-gray solid .05rem;
         }
     }
+    .alcarcia-radio {
+        flex-wrap: wrap;
+        .radio-controls {
+            order: 1;
+        }
+        .radio-volume {
+            order: 2;
+            margin-left: auto;
+            border-left: $light-gray solid 0.05rem;
+            .radio-volume-slider {
+                width: 4.5rem;
+            }
+        }
+        .radio-info {
+            order: 3;
+            flex-basis: 100%;
+            border-top: $light-gray solid 0.05rem;
+            gap: 0.6rem;
+            padding: 0.55rem 0.85rem;
+            .radio-brand,
+            .radio-time {
+                display: none;
+            }
+        }
+    }
 }
 
 @media (max-width: 560px) {

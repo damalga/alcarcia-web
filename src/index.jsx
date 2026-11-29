@@ -2,9 +2,9 @@ import React, { useCallback, useEffect, useState } from "react";
 import ReactDOM from "react-dom/client";
 import Lenis from "lenis";
 import Header from "./components/Header";
+import AlcarciaRadio from "./components/AlcarciaRadio";
 import Main from "./components/Main";
 import Footer from "./components/Footer";
-import RadioFloat from "./components/RadioFloat";
 import RadioPage from "./components/RadioPage";
 import { RadioProvider } from "./radio/RadioContext";
 
@@ -76,10 +76,9 @@ function App() {
         <RadioPage isRadioSubdomain={radioHost} onBackHome={backHome} />
       ) : (
         <>
-          <Header />
+          <Header radioBar={<AlcarciaRadio onOpenRadioPage={openRadioPage} />} />
           <Main />
           <Footer />
-          <RadioFloat onOpenRadioPage={openRadioPage} />
         </>
       )}
     </RadioProvider>

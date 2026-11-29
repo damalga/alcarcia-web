@@ -25,7 +25,13 @@ function RadioPage({ isRadioSubdomain, onBackHome }) {
     toggleMute,
   } = useRadio();
 
-  const homeHref = isRadioSubdomain ? "https://www.alcarcia.com/" : "/";
+  const homeHref = isRadioSubdomain
+    ? typeof window !== "undefined" &&
+      (window.location.hostname === "radio.localhost" ||
+        window.location.hostname.endsWith(".localhost"))
+      ? `${window.location.protocol}//${window.location.hostname.replace(/^radio\./, "")}${window.location.port ? `:${window.location.port}` : ""}/`
+      : "https://www.alcarcia.com/"
+    : "/";
   const progressPct =
     mode === "fallback" && duration > 0 ? Math.min(100, (elapsed / duration) * 100) : 0;
 
@@ -38,21 +44,23 @@ function RadioPage({ isRadioSubdomain, onBackHome }) {
   return (
     <div className="radio-page">
       <header className="radio-page__header">
-        <div className="radio-page__brand">
-          <h1>ALCARCIA RADIO</h1>
-          <span className="radio-page__mode">
+        <section className="section-1">
+          <h1>Alcaradio</h1>
+          <p className="radio-page__mode">
             <span
               className={`radio-dot ${isPlaying ? (mode === "live" ? "is-live" : "is-on-air") : ""}`}
               aria-hidden="true"
             />
-            {mode === "live"
-              ? `LIVE STREAM${listeners !== null ? ` · ${listeners} LISTENING` : ""}`
-              : "24/7 ARCHIVE ROTATION"}
-          </span>
-        </div>
-        <a href={homeHref} className="radio-page__back" onClick={handleBack}>
-          ← ALCARCIA.COM
-        </a>
+            <span className="radio-page__mode-text">
+              {mode === "live"
+                ? `LIVE STREAM${listeners !== null ? ` · ${listeners} LISTENING` : ""}`
+                : "24/7 ARCHIVE ROTATION"}
+            </span>
+          </p>
+          <a href={homeHref} className="radio-page__back" onClick={handleBack}>
+            ← ALCARCIA.COM
+          </a>
+        </section>
       </header>
 
       <main className="radio-page__main">
