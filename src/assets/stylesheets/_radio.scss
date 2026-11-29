@@ -552,6 +552,13 @@
     border-bottom: $light-gray solid 0.05rem;
     background: $dark-gray;
 
+    h3,
+    h4 {
+      margin: 0;
+      line-height: 1;
+      transform: translateY(0.08em);
+    }
+
     h3 {
       font-size: 1.35rem;
       letter-spacing: 0.06em;
@@ -566,15 +573,19 @@
 
   &__subhead {
     border-top: $light-gray solid 0.05rem;
-    padding: 0.85rem 1rem;
+    padding: 0.9rem 1rem;
   }
 
   &__summary {
+    display: inline-flex;
+    align-items: center;
     font-family: "antonioregular";
     font-size: 0.88rem;
+    line-height: 1;
     letter-spacing: 0.08em;
     color: $alien-gray;
     white-space: nowrap;
+    transform: translateY(0.08em);
   }
 
   &__empty {
