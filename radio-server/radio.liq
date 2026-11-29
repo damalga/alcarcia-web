@@ -59,19 +59,88 @@ def strip_track_prefix(s) =
   clean_spaces(s)
 end
 
+def is_catalog_code(s) =
+  r/^[A-Za-z]{1,12}[-_]?[0-9]{2,4}$/.test(trim(s))
+end
+
+def is_generic_artist(s) =
+  low = string.case(lower=true, trim(s))
+  low == "" or
+  low == "va" or
+  low == "v.a." or
+  low == "v/a" or
+  low == "various" or
+  low == "various artists" or
+  low == "alcatapes" or
+  low == "polymorphism" or
+  low == "polymorphism records" or
+  low == "unknown" or
+  low == "unknown artist" or
+  is_catalog_code(low)
+end
+
+def is_version_suffix(s) =
+  t = trim(s)
+  r/(^|\s)(original\s+mix|extended\s+mix|club\s+mix|radio\s+edit|dub\s+mix|vocal\s+mix|instrumental|acoustic|live|demo|vip|bonus\s+track|remaster(ed)?|re-?edit|remix|rmx|rework|dub|edit|version|mix|bootleg)$/i.test(t) or
+  r/^(pt\.?|part|vol\.?|side|chapter|cap.?tulo)\s*[0-9ivx]+$/i.test(t) or
+  r/^[0-9]+$/.test(t)
+end
+
+def split_dash_parts(s) =
+  parts = r/\s+(?:-|–|—)\s+/.split(s)
+  if list.length(parts) >= 2 then
+    parts
+  else
+    r/_-_/.split(s)
+  end
+end
+
 def folder_artist(filepath) =
   parent = path.basename(path.dirname(filepath))
-  parts = r/\s+-\s+/.split(parent)
+  parts = split_dash_parts(parent)
   if list.length(parts) >= 2 then
-    cand = clean_spaces(list.hd(default="", parts))
-    low = string.case(lower=true, cand)
-    if low != "" and low != "va" and low != "various artists" and low != "alcatapes" then
-      cand
+    first = clean_spaces(list.hd(default="", parts))
+    if not is_generic_artist(first) then
+      first
+    elsif list.length(parts) >= 3 then
+      second = clean_spaces(list.hd(default="", list.tl(parts)))
+      if not is_generic_artist(second) then second else "" end
     else
       ""
     end
   else
     ""
+  end
+end
+
+def file_artist_title(filepath) =
+  base = path.remove_extension(path.basename(filepath))
+  cleaned = strip_track_prefix(strip_mastering_suffix(base))
+  parts = split_dash_parts(cleaned)
+  if list.length(parts) >= 2 then
+    first = clean_spaces(list.hd(default="", parts))
+    rest = list.tl(parts)
+    second = clean_spaces(list.hd(default="", rest))
+    if is_catalog_code(first) and list.length(rest) >= 2 then
+      {
+        artist = clean_spaces(list.hd(default="", rest)),
+        title = clean_spaces(string.concat(separator=" - ", list.tl(rest)))
+      }
+    elsif is_catalog_code(first) then
+      {
+        artist = "",
+        title = clean_spaces(string.concat(separator=" - ", rest))
+      }
+    elsif list.length(parts) == 2 and is_version_suffix(second) then
+      { artist = "", title = cleaned }
+    else
+      {
+        artist = first,
+        title = clean_spaces(string.concat(separator=" - ", rest))
+      }
+    end
+  else
+    { artist = "", title = cleaned }
   end
 end
 
@@ -90,38 +159,45 @@ def clean_artist_title(filepath, raw_artist, raw_title) =
   title = ref("")
 
   if dirty_tag then
-    base = path.remove_extension(path.basename(filepath))
-    cleaned = strip_track_prefix(strip_mastering_suffix(base))
-    parts = r/\s+-\s+/.split(cleaned)
-    if list.length(parts) >= 2 then
-      artist := clean_spaces(list.hd(default="", parts))
-      title := clean_spaces(string.concat(separator=" - ", list.tl(parts)))
-    else
-      artist := folder_artist(filepath)
-      title := cleaned
-    end
+    parsed = file_artist_title(filepath)
+    artist := parsed.artist
+    title := parsed.title
   else
     artist := clean_spaces(strip_track_prefix(raw_artist))
     title := clean_spaces(strip_track_prefix(strip_mastering_suffix(raw_title)))
   end
 
-  # Replace label/compilation placeholders (e.g. ALCATAPES, VA) with actual track artist
-  low_artist = string.case(lower=true, artist())
-  if low_artist == "alcatapes" or low_artist == "va" or low_artist == "various artists" then
-    parts = r/\s+-\s+/.split(title())
-    if list.length(parts) >= 2 then
-      artist := clean_spaces(list.hd(default="", parts))
-      title := clean_spaces(string.concat(separator=" - ", list.tl(parts)))
-    else
-      fa = folder_artist(filepath)
-      if fa != "" then
-        artist := fa
+  # If title encodes "Artist - Track" (e.g. guest/split/VA tracks),
+  # promote the embedded artist unless the right-hand side is a mix/version suffix.
+  t_parts = split_dash_parts(title())
+  if list.length(t_parts) >= 2 then
+    left = clean_spaces(list.hd(default="", t_parts))
+    rest = list.tl(t_parts)
+    second = clean_spaces(list.hd(default="", rest))
+    right = clean_spaces(string.concat(separator=" - ", rest))
+    if left != "" and right != "" and not (list.length(t_parts) == 2 and is_version_suffix(second)) then
+      if is_generic_artist(left) then
+        title := right
+      else
+        artist := left
+        title := right
       end
     end
   end
 
-  if artist() == "" then
-    artist := folder_artist(filepath)
+  # If artist is missing or a generic label/VA placeholder, recover from filename then folder
+  if is_generic_artist(artist()) then
+    fp = file_artist_title(filepath)
+    if not is_generic_artist(fp.artist) then
+      artist := fp.artist
+    else
+      fa = folder_artist(filepath)
+      if not is_generic_artist(fa) then
+        artist := fa
+      else
+        artist := ""
+      end
+    end
   end
 
   {
