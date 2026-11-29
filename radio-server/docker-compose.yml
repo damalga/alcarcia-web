@@ -8,8 +8,12 @@ services:
     ports:
       # Localhost-only: expose externally via cloudflared Tunnel
       - "127.0.0.1:8000:8000"
+    environment:
+      ICECAST_SOURCE_PASSWORD: ${ICECAST_SOURCE_PASSWORD:-CHANGE_ME_SOURCE_PASSWORD}
+      ICECAST_RELAY_PASSWORD: ${ICECAST_RELAY_PASSWORD:-CHANGE_ME_RELAY_PASSWORD}
+      ICECAST_ADMIN_PASSWORD: ${ICECAST_ADMIN_PASSWORD:-CHANGE_ME_ADMIN_PASSWORD}
     volumes:
-      - ./icecast.xml:/etc/icecast.xml:ro,z
+      - ./icecast.xml:/etc/icecast.xml.tpl:ro,z
     mem_limit: 128m
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8000/status-json.xsl >/dev/null 2>&1 || exit 1"]
@@ -30,6 +34,7 @@ services:
     volumes:
       - ./radio.liq:/radio.liq:ro,z
       # Lowercase :z shares the SELinux label on Rocky Linux 9 so Navidrome keeps access to /mnt/Music
-      - ${MUSIC_DIR:-/mnt/Music}:/music:ro,z
+      - ${MUSIC_POLY_DIR:-/mnt/Music/Polymorphism}:/music/Polymorphism:ro,z
+      - ${MUSIC_ALCATAPES_DIR:-/mnt/Music/Alcatapes}:/music/Alcatapes:ro,z
     command: ["/radio.liq"]
     mem_limit: 384m

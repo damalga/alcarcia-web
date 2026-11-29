@@ -9,4 +9,4 @@ RUN apk add --no-cache icecast \
 USER icecast
 EXPOSE 8000
 
-CMD ["icecast", "-c", "/etc/icecast.xml"]
+CMD ["sh", "-c", "sed -e \"s|CHANGE_ME_SOURCE_PASSWORD|${ICECAST_SOURCE_PASSWORD}|g\" -e \"s|CHANGE_ME_RELAY_PASSWORD|${ICECAST_RELAY_PASSWORD}|g\" -e \"s|CHANGE_ME_ADMIN_PASSWORD|${ICECAST_ADMIN_PASSWORD}|g\" /etc/icecast.xml.tpl > /tmp/icecast.xml && exec icecast -c /tmp/icecast.xml"]

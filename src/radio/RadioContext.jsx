@@ -213,7 +213,6 @@ export function RadioProvider({ children }) {
     if (!audioRef.current) {
       const audio = new Audio();
       audio.preload = "none";
-      audio.crossOrigin = "anonymous";
       audio.volume = volume;
       audio.muted = isMuted;
       audioRef.current = audio;

@@ -39,11 +39,6 @@
     <charset>UTF-8</charset>
     <public>0</public>
     <burst-size>65536</burst-size>
-    <http-headers>
-      <header name="Access-Control-Allow-Origin" value="*" />
-      <header name="Access-Control-Allow-Methods" value="GET, HEAD, OPTIONS" />
-      <header name="Access-Control-Allow-Headers" value="Origin, Accept, X-Requested-With, Content-Type, Range" />
-    </http-headers>
   </mount>
 
   <fileserve>1</fileserve>
