@@ -1,4 +1,4 @@
-# Alcarcia Radio — Liquidsoap 2.2+ nonstop autodj (ZimaBlade / Intel Celeron)
+# Alcarcia Radio - Liquidsoap 2.2+ nonstop autodj (ZimaBlade / Intel Celeron)
 
 settings.log.stdout.set(true)
 settings.log.level.set(3)
@@ -14,7 +14,7 @@ state_file = environment.get(
 )
 
 audio_exts = ["mp3", "flac", "ogg", "opus", "wav", "m4a", "aac", "aif", "aiff"]
-upcoming_limit = 9
+upcoming_limit = 4
 history_limit = 1
 
 def is_audio_file(f) =
@@ -143,6 +143,28 @@ def clean_artist_title(filepath, raw_artist, raw_title) =
   }
 end
 
+def folder_label(filepath) =
+  dir = ref(path.dirname(filepath))
+  label = ref("")
+  keep_going = ref(true)
+  while keep_going() and dir() != "/" and dir() != "." and dir() != "" and dir() != "/music" do
+    parent = path.dirname(dir())
+    if parent == "/music" then
+      label := clean_spaces(path.basename(dir()))
+      keep_going := false
+    elsif parent == dir() then
+      keep_going := false
+    else
+      dir := parent
+    end
+  end
+  if label() != "" then
+    label()
+  else
+    "Alcarcia Radio"
+  end
+end
+
 def build_track_meta(fname, m) =
   cleaned = clean_artist_title(fname, m["artist"], m["title"])
   raw_album = clean_spaces(m["album"])
@@ -154,12 +176,14 @@ def build_track_meta(fname, m) =
       folder_album(fname)
     end
 
+  label = folder_label(fname)
   dur = request.duration(fname) ?? 0.
 
   {
     title = cleaned.title,
     artist = cleaned.artist,
     album = album,
+    label = label,
     duration = dur
   }
 end
@@ -279,6 +303,7 @@ music.on_track(fun(m) -> begin
       title = meta.title,
       artist = meta.artist,
       album = meta.album,
+      label = meta.label,
       duration = meta.duration,
       started_at = time()
     }]
@@ -308,7 +333,7 @@ output.icecast(
   password=source_password,
   mount="/stream",
   name="Alcarcia Radio",
-  description="Alcarcia Radio — 24/7 Nonstop",
+  description="Alcarcia Radio - 24/7 Nonstop",
   genre="Electronic",
   url="https://www.alcarcia.com",
   encoding="UTF-8",
@@ -324,7 +349,7 @@ output.icecast(
 #   password=source_password,
 #   mount="/stream.ogg",
 #   name="Alcarcia Radio",
-#   description="Alcarcia Radio — 24/7 Nonstop",
+#   description="Alcarcia Radio - 24/7 Nonstop",
 #   genre="Electronic",
 #   url="https://www.alcarcia.com",
 #   encoding="UTF-8",
