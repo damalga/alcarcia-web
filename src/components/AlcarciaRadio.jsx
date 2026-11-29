@@ -86,7 +86,7 @@ function AlcarciaRadio({ onOpenRadioPage }) {
         <span className="radio-now-playing" title={trackLabel}>
           {trackLabel}
         </span>
-        {mode === "fallback" && duration > 0 && (
+        {duration > 0 && (
           <span className="radio-time">
             {formatTime(elapsed)} / {formatTime(duration)}
           </span>

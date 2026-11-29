@@ -14,6 +14,7 @@ services:
       ICECAST_ADMIN_PASSWORD: ${ICECAST_ADMIN_PASSWORD:-CHANGE_ME_ADMIN_PASSWORD}
     volumes:
       - ./icecast.xml:/etc/icecast.xml.tpl:ro,z
+      - radio_state:/usr/share/icecast/web/live:ro,z
     mem_limit: 128m
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8000/status-json.xsl >/dev/null 2>&1 || exit 1"]
@@ -33,8 +34,12 @@ services:
       ICECAST_SOURCE_PASSWORD: ${ICECAST_SOURCE_PASSWORD:-CHANGE_ME_SOURCE_PASSWORD}
     volumes:
       - ./radio.liq:/radio.liq:ro,z
+      - radio_state:/state:rw,z
       # Lowercase :z shares the SELinux label on Rocky Linux 9 so Navidrome keeps access to /mnt/Music
       - ${MUSIC_POLY_DIR:-/mnt/Music/Polymorphism}:/music/Polymorphism:ro,z
       - ${MUSIC_ALCATAPES_DIR:-/mnt/Music/Alcatapes}:/music/Alcatapes:ro,z
     command: ["/radio.liq"]
     mem_limit: 384m
+
+volumes:
+  radio_state:

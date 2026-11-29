@@ -10,6 +10,17 @@ import {
 
 const STREAM_URL = (import.meta.env.VITE_RADIO_STREAM_URL || "").trim();
 const STATUS_URL = (import.meta.env.VITE_RADIO_STATUS_URL || "").trim();
+const TRACKLIST_URL = (() => {
+  const explicit = (import.meta.env.VITE_RADIO_TRACKLIST_URL || "").trim();
+  if (explicit) return explicit;
+  const base = STATUS_URL || STREAM_URL;
+  if (!base) return "";
+  try {
+    return new URL("/live/tracklist.json", base).href;
+  } catch {
+    return "";
+  }
+})();
 const EXTERNAL_RADIO_URL = (import.meta.env.VITE_RADIO_PAGE_URL || "").trim();
 const PLAYLIST_URL = "/radio-fallback/playlist.json";
 const DEFAULT_COVER = "/img/webp/cover6.webp";
@@ -94,6 +105,60 @@ function parseLiveStatus(payload) {
   return null;
 }
 
+function toTimestampMs(val) {
+  const num = Number(val);
+  if (!Number.isFinite(num) || num <= 0) return null;
+  return num < 1e12 ? Math.round(num * 1000) : Math.round(num);
+}
+
+function normalizeLiveTrack(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const rawTitle = String(raw.title || "").trim();
+  const rawArtist = String(raw.artist || "").trim();
+  if (!rawTitle && !rawArtist) return null;
+
+  let title = rawTitle;
+  let artist = rawArtist;
+  if (!artist && rawTitle.includes(" - ")) {
+    const parts = rawTitle.split(" - ");
+    artist = parts[0].trim();
+    title = parts.slice(1).join(" - ").trim();
+  }
+
+  const duration = Number(raw.duration);
+  return {
+    title: title || "Alcarcia Radio Live",
+    artist: artist || "Alcarcia",
+    album: String(raw.album || "").trim() || "Alcarcia Radio",
+    duration: Number.isFinite(duration) && duration > 0 ? duration : 0,
+    startedAt: toTimestampMs(raw.started_at ?? raw.startedAt),
+  };
+}
+
+function parseLiveTracklist(payload) {
+  if (!payload || typeof payload !== "object") return null;
+  const nowPlaying = normalizeLiveTrack(payload.now_playing ?? payload.nowPlaying);
+  const upcoming = Array.isArray(payload.upcoming)
+    ? payload.upcoming.map(normalizeLiveTrack).filter(Boolean)
+    : [];
+  const history = Array.isArray(payload.history)
+    ? payload.history.map(normalizeLiveTrack).filter(Boolean)
+    : [];
+
+  if (!nowPlaying && upcoming.length === 0 && history.length === 0) {
+    return null;
+  }
+
+  const totalRaw = Number(payload.total_tracks ?? payload.totalTracks);
+  return {
+    nowPlaying,
+    upcoming,
+    history,
+    totalTracks: Number.isFinite(totalRaw) && totalRaw > 0 ? Math.floor(totalRaw) : null,
+    updatedAt: toTimestampMs(payload.updated_at ?? payload.updatedAt),
+  };
+}
+
 export function RadioProvider({ children }) {
   const audioRef = useRef(null);
   const playingRef = useRef(false);
@@ -110,7 +175,8 @@ export function RadioProvider({ children }) {
   const [isMuted, setIsMuted] = useState(false);
   const [nowTick, setNowTick] = useState(() => Date.now());
   const [liveMeta, setLiveMeta] = useState(null);
-  const [liveHistory, setLiveHistory] = useState([]);
+  const [liveTracklist, setLiveTracklist] = useState(null);
+  const [sessionLiveHistory, setSessionLiveHistory] = useState([]);
 
   useEffect(() => {
     playingRef.current = isPlaying;
@@ -156,12 +222,29 @@ export function RadioProvider({ children }) {
     return () => window.clearInterval(id);
   }, []);
 
-  // Poll live Icecast/AzuraCast status endpoint when configured and in live mode
+  // Poll live Icecast/AzuraCast status & Liquidsoap tracklist JSON when in live mode
   useEffect(() => {
-    if (!STATUS_URL || mode !== "live") return undefined;
+    if ((!STATUS_URL && !TRACKLIST_URL) || mode !== "live") return undefined;
 
     let active = true;
-    const poll = () => {
+    const pollTracklist = () => {
+      if (!TRACKLIST_URL) return;
+      fetch(TRACKLIST_URL, { cache: "no-store" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          if (!active || !json) return;
+          const parsed = parseLiveTracklist(json);
+          if (parsed) {
+            setLiveTracklist(parsed);
+          }
+        })
+        .catch(() => {
+          // Keep last known tracklist silently (e.g. if server endpoint not yet deployed)
+        });
+    };
+
+    const pollStatus = () => {
+      if (!STATUS_URL) return;
       fetch(STATUS_URL, { cache: "no-store" })
         .then((res) => (res.ok ? res.json() : null))
         .then((json) => {
@@ -169,9 +252,11 @@ export function RadioProvider({ children }) {
           const parsed = parseLiveStatus(json);
           if (!parsed) return;
           setLiveMeta(parsed);
-          setLiveHistory((prev) => {
+          setSessionLiveHistory((prev) => {
             const key = `${parsed.artist} — ${parsed.title}`;
             if (prev[0]?.key === key) return prev;
+            // Track changed on Icecast: immediately refresh server queue/history
+            pollTracklist();
             return [{ key, ...parsed, startedAt: Date.now() }, ...prev].slice(0, 15);
           });
         })
@@ -180,8 +265,13 @@ export function RadioProvider({ children }) {
         });
     };
 
-    poll();
-    const id = window.setInterval(poll, 12000);
+    const pollAll = () => {
+      pollStatus();
+      pollTracklist();
+    };
+
+    pollAll();
+    const id = window.setInterval(pollAll, 8000);
     return () => {
       active = false;
       window.clearInterval(id);
@@ -190,15 +280,22 @@ export function RadioProvider({ children }) {
 
   const clock = useMemo(() => getClockPosition(playlist, nowTick), [playlist, nowTick]);
 
+  const liveNow = liveTracklist?.nowPlaying || null;
+  const liveDuration = mode === "live" && liveNow?.duration > 0 ? liveNow.duration : 0;
+  const liveElapsed =
+    mode === "live" && liveDuration > 0 && liveNow?.startedAt
+      ? Math.max(0, Math.min(liveDuration, (nowTick - liveNow.startedAt) / 1000))
+      : 0;
+
   const currentTrack = useMemo(() => {
     if (mode === "live" && STREAM_URL) {
       return {
         id: "live",
-        title: liveMeta?.title || "Alcarcia Radio Live",
-        artist: liveMeta?.artist || "Alcarcia",
-        album: liveMeta?.album || "Live Stream",
+        title: liveNow?.title || liveMeta?.title || "Alcarcia Radio Live",
+        artist: liveNow?.artist || liveMeta?.artist || "Alcarcia",
+        album: liveNow?.album || liveMeta?.album || "Live Stream",
         src: STREAM_URL,
-        duration: 0,
+        duration: liveDuration,
         cover: DEFAULT_COVER,
       };
     }
@@ -207,7 +304,7 @@ export function RadioProvider({ children }) {
       ...clock.track,
       cover: clock.track.cover || DEFAULT_COVER,
     };
-  }, [mode, liveMeta, clock.track]);
+  }, [mode, liveNow, liveMeta, liveDuration, clock.track]);
 
   const ensureAudio = useCallback(() => {
     if (!audioRef.current) {
@@ -467,7 +564,7 @@ export function RadioProvider({ children }) {
     }
   }, [currentTrack, play, pause]);
 
-  // Compute upcoming schedule offsets for the tracklist view
+  // Compute upcoming schedule offsets for the fallback tracklist view
   const schedule = useMemo(() => {
     if (!playlist.length || clock.trackIndex < 0) return [];
     const remainingCurrent = Math.max(
@@ -491,6 +588,37 @@ export function RadioProvider({ children }) {
     return items;
   }, [playlist, clock.trackIndex, clock.offset]);
 
+  // Compute upcoming live queue with estimated ETAs from Liquidsoap tracklist JSON
+  const liveUpcoming = useMemo(() => {
+    if (mode !== "live" || !liveTracklist?.upcoming?.length) return [];
+    const remainingCurrent =
+      liveDuration > 0 ? Math.max(0, liveDuration - liveElapsed) : 0;
+
+    let eta = remainingCurrent;
+    let canEstimate = remainingCurrent > 0;
+    return liveTracklist.upcoming.map((track, idx) => {
+      const startsIn = canEstimate && eta > 0 ? eta : null;
+      if (canEstimate && track.duration > 0) {
+        eta += track.duration;
+      } else {
+        canEstimate = false;
+      }
+      return {
+        ...track,
+        queueIndex: idx,
+        startsIn,
+      };
+    });
+  }, [mode, liveTracklist, liveDuration, liveElapsed]);
+
+  // Server-persisted history when available; otherwise previous tracks seen in this browser session
+  const liveHistory = useMemo(() => {
+    if (liveTracklist) {
+      return liveTracklist.history;
+    }
+    return sessionLiveHistory.slice(1);
+  }, [liveTracklist, sessionLiveHistory]);
+
   const value = useMemo(
     () => ({
       playlist,
@@ -498,14 +626,17 @@ export function RadioProvider({ children }) {
       schedule,
       currentTrack,
       currentIndex: clock.trackIndex,
-      elapsed: mode === "fallback" ? clock.offset : 0,
-      duration: mode === "fallback" ? Number(clock.track?.duration) || 0 : 0,
+      elapsed: mode === "fallback" ? clock.offset : liveElapsed,
+      duration: mode === "fallback" ? Number(clock.track?.duration) || 0 : liveDuration,
       totalDuration: clock.totalDuration,
       mode,
       hasLiveStream: Boolean(STREAM_URL),
+      hasLiveTracklist: Boolean(liveTracklist),
       externalRadioUrl: EXTERNAL_RADIO_URL,
       listeners: liveMeta?.listeners ?? null,
+      liveUpcoming,
       liveHistory,
+      liveTotalTracks: liveTracklist?.totalTracks ?? null,
       isPlaying,
       isLoading,
       error,
@@ -528,7 +659,11 @@ export function RadioProvider({ children }) {
       clock.track,
       clock.totalDuration,
       mode,
+      liveElapsed,
+      liveDuration,
+      liveTracklist,
       liveMeta,
+      liveUpcoming,
       liveHistory,
       isPlaying,
       isLoading,

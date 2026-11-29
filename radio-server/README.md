@@ -3,10 +3,10 @@
 Stack ligero 24/7 pensado para **ZimaBlade (Intel Celeron + Rocky Linux 9 con SELinux activo)** compartiendo `/mnt/Music` con Navidrome en modo solo lectura (`:ro,z`).
 
 ## Archivos
-- `docker-compose.yml` — Levanta `icecast` (solo en `127.0.0.1:8000`) y `liquidsoap` montando `${MUSIC_DIR:-/mnt/Music}:/music:ro,z`.
-- `Dockerfile.icecast` — Imagen mínima Alpine (~15 MB) con Icecast2 oficial sin root y logs a stdout/stderr.
-- `icecast.xml` — Configuración de Icecast2 con CORS habilitado (`Access-Control-Allow-Origin: *`) para `/stream` y `/status-json.xsl`.
-- `radio.liq` — Shuffle recursivo de `/music`, crossfade de 3s, metadatos artista/título, MP3 192kbps y recarga periódica ligera (`reload_mode="seconds", reload=3600`, sin `watch` para no saturar inotify en bibliotecas grandes).
+- `docker-compose.yml` — Levanta `icecast` (solo en `127.0.0.1:8000`) y `liquidsoap` montando `/mnt/Music/Polymorphism` y `/mnt/Music/Alcatapes` en `:ro,z`, más un volumen compartido `radio_state` para servir `/live/tracklist.json`.
+- `Dockerfile.icecast` — Imagen mínima Alpine (~15 MB) con Icecast2 oficial + `mailcap` (MIME JSON) sin root y logs a stdout/stderr.
+- `icecast.xml` — Configuración de Icecast2 con CORS habilitado (`Access-Control-Allow-Origin: *`) para `/stream`, `/status-json.xsl` y `/live/tracklist.json`.
+- `radio.liq` — Cola aleatoria dinámica (`request.dynamic`) sobre `/music`, crossfade de 3s, metadatos artista/título, MP3 192kbps, recarga horaria ligera sin `inotify` y escritura atómica de `/state/tracklist.json` (`now_playing`, `upcoming`, `history`, `total_tracks`).
 
 ---
 
@@ -38,9 +38,10 @@ Comprueba Icecast y las cabeceras CORS en la propia ZimaBlade:
 ```bash
 curl -I http://127.0.0.1:8000/status-json.xsl
 curl -s http://127.0.0.1:8000/status-json.xsl | head -c 500
+curl -s http://127.0.0.1:8000/live/tracklist.json | head -c 500
 ```
 
-Deberías ver `Access-Control-Allow-Origin: *` y el mount `/stream` con el título en emisión.
+Deberías ver `Access-Control-Allow-Origin: *`, el mount `/stream` con el título en emisión y `/live/tracklist.json` con `now_playing`, `upcoming` y `history`.
 
 ## 3. Exponer en `https://radio.alcarcia.com` con `cloudflared`
 

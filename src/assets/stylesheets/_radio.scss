@@ -602,7 +602,8 @@
   display: flex;
   flex-direction: column;
 
-  &__head {
+  &__head,
+  &__subhead {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -615,6 +616,17 @@
       font-size: 1.35rem;
       letter-spacing: 0.06em;
     }
+
+    h4 {
+      font-size: 1.05rem;
+      letter-spacing: 0.08em;
+      color: $alien-gray;
+    }
+  }
+
+  &__subhead {
+    border-top: $light-gray solid 0.05rem;
+    padding: 0.8rem 1.25rem;
   }
 
   &__summary {
@@ -657,6 +669,14 @@
     .radio-track__eta,
     .radio-track__dur {
       color: $alca-yellow;
+    }
+  }
+
+  &--history {
+    opacity: 0.72;
+
+    &:hover {
+      opacity: 1;
     }
   }
 
