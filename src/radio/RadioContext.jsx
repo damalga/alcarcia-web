@@ -24,6 +24,8 @@ const TRACKLIST_URL = (() => {
 const EXTERNAL_RADIO_URL = (import.meta.env.VITE_RADIO_PAGE_URL || "").trim();
 const PLAYLIST_URL = "/radio-fallback/playlist.json";
 const DEFAULT_COVER = "/img/webp/cover6.webp";
+const UPCOMING_LIMIT = 9;
+const HISTORY_LIMIT = 1;
 
 const RadioContext = createContext(null);
 
@@ -257,7 +259,7 @@ export function RadioProvider({ children }) {
             if (prev[0]?.key === key) return prev;
             // Track changed on Icecast: immediately refresh server queue/history
             pollTracklist();
-            return [{ key, ...parsed, startedAt: Date.now() }, ...prev].slice(0, 15);
+            return [{ key, ...parsed, startedAt: Date.now() }, ...prev].slice(0, HISTORY_LIMIT + 1);
           });
         })
         .catch(() => {
@@ -574,7 +576,8 @@ export function RadioProvider({ children }) {
 
     const items = [];
     let eta = 0;
-    for (let step = 0; step < playlist.length; step += 1) {
+    const count = Math.min(playlist.length, UPCOMING_LIMIT + 1);
+    for (let step = 0; step < count; step += 1) {
       const idx = (clock.trackIndex + step) % playlist.length;
       const track = playlist[idx];
       items.push({
@@ -588,7 +591,7 @@ export function RadioProvider({ children }) {
     return items;
   }, [playlist, clock.trackIndex, clock.offset]);
 
-  // Compute upcoming live queue with estimated ETAs from Liquidsoap tracklist JSON
+  // Compute upcoming live queue (max 9 upcoming + 1 on air = 10 total) with estimated ETAs
   const liveUpcoming = useMemo(() => {
     if (mode !== "live" || !liveTracklist?.upcoming?.length) return [];
     const remainingCurrent =
@@ -596,7 +599,7 @@ export function RadioProvider({ children }) {
 
     let eta = remainingCurrent;
     let canEstimate = remainingCurrent > 0;
-    return liveTracklist.upcoming.map((track, idx) => {
+    return liveTracklist.upcoming.slice(0, UPCOMING_LIMIT).map((track, idx) => {
       const startsIn = canEstimate && eta > 0 ? eta : null;
       if (canEstimate && track.duration > 0) {
         eta += track.duration;
@@ -611,12 +614,12 @@ export function RadioProvider({ children }) {
     });
   }, [mode, liveTracklist, liveDuration, liveElapsed]);
 
-  // Server-persisted history when available; otherwise previous tracks seen in this browser session
+  // Server-persisted last played track when available; otherwise last track seen in this browser session
   const liveHistory = useMemo(() => {
     if (liveTracklist) {
-      return liveTracklist.history;
+      return liveTracklist.history.slice(0, HISTORY_LIMIT);
     }
-    return sessionLiveHistory.slice(1);
+    return sessionLiveHistory.slice(1, 1 + HISTORY_LIMIT);
   }, [liveTracklist, sessionLiveHistory]);
 
   const value = useMemo(
