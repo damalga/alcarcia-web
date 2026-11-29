@@ -76,8 +76,7 @@ function parseLiveStatus(payload) {
       const parts = fullTitle.split(" - ");
       return {
         title: parts.length > 1 ? parts.slice(1).join(" - ").trim() : fullTitle || "Alcarcia Radio Live",
-        artist: parts.length > 1 ? parts[0].trim() : rawSource.server_name || "Alcarcia",
-        album: rawSource.server_description || "Live Stream",
+        artist: parts.length > 1 ? parts[0].trim() : "",
         listeners: typeof rawSource.listeners === "number" ? rawSource.listeners : null,
       };
     }
@@ -88,8 +87,7 @@ function parseLiveStatus(payload) {
     const song = payload.now_playing.song;
     return {
       title: song.title || song.text || "Alcarcia Radio Live",
-      artist: song.artist || "Alcarcia",
-      album: song.album || "Live Stream",
+      artist: song.artist || "",
       listeners: payload.listeners?.current ?? null,
     };
   }
@@ -98,8 +96,7 @@ function parseLiveStatus(payload) {
   if (payload.title) {
     return {
       title: payload.title,
-      artist: payload.artist || "Alcarcia",
-      album: payload.album || "Live Stream",
+      artist: payload.artist || "",
       listeners: typeof payload.listeners === "number" ? payload.listeners : null,
     };
   }
@@ -130,8 +127,7 @@ function normalizeLiveTrack(raw) {
   const duration = Number(raw.duration);
   return {
     title: title || "Alcarcia Radio Live",
-    artist: artist || "Alcarcia",
-    album: String(raw.album || "").trim() || "Alcarcia Radio",
+    artist,
     duration: Number.isFinite(duration) && duration > 0 ? duration : 0,
     startedAt: toTimestampMs(raw.started_at ?? raw.startedAt),
   };
@@ -294,8 +290,7 @@ export function RadioProvider({ children }) {
       return {
         id: "live",
         title: liveNow?.title || liveMeta?.title || "Alcarcia Radio Live",
-        artist: liveNow?.artist || liveMeta?.artist || "Alcarcia",
-        album: liveNow?.album || liveMeta?.album || "Live Stream",
+        artist: liveNow?.artist || liveMeta?.artist || "",
         src: STREAM_URL,
         duration: liveDuration,
         cover: DEFAULT_COVER,
@@ -549,8 +544,8 @@ export function RadioProvider({ children }) {
     try {
       navigator.mediaSession.metadata = new window.MediaMetadata({
         title: currentTrack.title,
-        artist: `${currentTrack.artist} — Alcarcia Radio`,
-        album: currentTrack.album || "Alcarcia Radio",
+        artist: currentTrack.artist || "Alcaradio",
+        album: "Alcaradio",
         artwork: [
           {
             src: new URL(currentTrack.cover || DEFAULT_COVER, window.location.origin).href,

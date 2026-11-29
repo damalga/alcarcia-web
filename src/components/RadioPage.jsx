@@ -13,6 +13,23 @@ function formatClockTime(timestampMs) {
   }
 }
 
+function renderTrackLine(title, artist) {
+  const cleanTitle = title || "Alcarcia Radio Live";
+  const cleanArtist = artist || "";
+  const fullLabel = cleanArtist ? `${cleanTitle} - ${cleanArtist}` : cleanTitle;
+  return (
+    <div className="radio-track__main" title={fullLabel}>
+      <span className="radio-track__title">{cleanTitle}</span>
+      {cleanArtist && (
+        <>
+          <span className="radio-track__sep" aria-hidden="true"> - </span>
+          <span className="radio-track__artist">{cleanArtist}</span>
+        </>
+      )}
+    </div>
+  );
+}
+
 function RadioPage({ isRadioSubdomain, onBackHome }) {
   const {
     playlist,
@@ -85,10 +102,9 @@ function RadioPage({ isRadioSubdomain, onBackHome }) {
           <div className="radio-deck__info">
             <p className="radio-deck__eyebrow">NOW PLAYING</p>
             <h2 className="radio-deck__title">{currentTrack?.title || "Cargando emisión…"}</h2>
-            <p className="radio-deck__artist">
-              {currentTrack?.artist || "Alcarcia"}
-              {currentTrack?.album ? ` — ${currentTrack.album}` : ""}
-            </p>
+            {currentTrack?.artist && (
+              <p className="radio-deck__artist">{currentTrack.artist}</p>
+            )}
 
             <div className="radio-deck__controls">
               <button
@@ -187,15 +203,7 @@ function RadioPage({ isRadioSubdomain, onBackHome }) {
                   </span>
                 </span>
 
-                <div className="radio-track__main">
-                  <span className="radio-track__title">
-                    {currentTrack?.title || "Alcarcia Radio Live"}
-                  </span>
-                  <span className="radio-track__album">
-                    {currentTrack?.artist || "Alcarcia"}
-                    {currentTrack?.album ? ` · ${currentTrack.album}` : ""}
-                  </span>
-                </div>
+                {renderTrackLine(currentTrack?.title, currentTrack?.artist)}
 
                 <span className="radio-track__eta">ON AIR</span>
 
@@ -213,13 +221,7 @@ function RadioPage({ isRadioSubdomain, onBackHome }) {
                     {String(idx + 2).padStart(2, "0")}
                   </span>
 
-                  <div className="radio-track__main">
-                    <span className="radio-track__title">{track.title}</span>
-                    <span className="radio-track__album">
-                      {track.artist}
-                      {track.album ? ` · ${track.album}` : ""}
-                    </span>
-                  </div>
+                  {renderTrackLine(track.title, track.artist)}
 
                   <span className="radio-track__eta">
                     {track.startsIn ? `+${formatTime(track.startsIn)}` : "UP NEXT"}
@@ -247,13 +249,7 @@ function RadioPage({ isRadioSubdomain, onBackHome }) {
                         −{String(idx + 1).padStart(2, "0")}
                       </span>
 
-                      <div className="radio-track__main">
-                        <span className="radio-track__title">{item.title}</span>
-                        <span className="radio-track__album">
-                          {item.artist}
-                          {item.album ? ` · ${item.album}` : ""}
-                        </span>
-                      </div>
+                      {renderTrackLine(item.title, item.artist)}
 
                       <span className="radio-track__eta">
                         {formatClockTime(item.startedAt)}
@@ -308,12 +304,7 @@ function RadioPage({ isRadioSubdomain, onBackHome }) {
                         )}
                       </span>
 
-                      <div className="radio-track__main">
-                        <span className="radio-track__title">{track.title}</span>
-                        <span className="radio-track__album">
-                          {track.artist} · {track.album}
-                        </span>
-                      </div>
+                      {renderTrackLine(track.title, track.artist)}
 
                       <span className="radio-track__eta">
                         {isCurrent

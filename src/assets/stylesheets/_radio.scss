@@ -620,6 +620,11 @@
     .radio-track__dur {
       color: $alca-yellow;
     }
+
+    .radio-track__sep,
+    .radio-track__artist {
+      color: rgba(249, 236, 3, 0.78);
+    }
   }
 
   &--history {
@@ -646,25 +651,25 @@
   }
 
   &__main {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
     min-width: 0;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transform: translateY(0.08em);
   }
 
   &__title {
     font-family: "antonioregular";
     font-size: 1.08rem;
     color: $light-gray;
-    line-height: 1.2;
   }
 
-  &__album {
+  &__sep,
+  &__artist {
     font-family: "antoniolight";
-    font-size: 0.85rem;
-    line-height: 1.2;
+    font-size: 0.98rem;
     color: $alien-gray;
-    margin-top: 0.2rem;
   }
 
   &__eta {

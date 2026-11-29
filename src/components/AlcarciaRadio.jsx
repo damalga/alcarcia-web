@@ -47,7 +47,7 @@ function AlcarciaRadio({ onOpenRadioPage }) {
     ? error
     : currentTrack
       ? currentTrack.artist
-        ? `${currentTrack.artist} — ${currentTrack.title}`
+        ? `${currentTrack.title} - ${currentTrack.artist}`
         : currentTrack.title
       : DEFAULT_NOW_PLAYING;
 
