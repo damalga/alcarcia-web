@@ -3,7 +3,6 @@
     "id": 1,
     "title": "No te para naider",
     "artist": "Alcarcia",
-    "album": "En la Hemeroteca : Historia de Espirituses",
     "src": "/radio-fallback/01-no-te-para-naider.mp3",
     "duration": 233.38
   },
@@ -11,7 +10,6 @@
     "id": 2,
     "title": "Ayer estava mal",
     "artist": "Alcarcia",
-    "album": "En la Hemeroteca : Historia de Espirituses",
     "src": "/radio-fallback/02-ayer-estava-mal.mp3",
     "duration": 256.94
   },
@@ -19,23 +17,20 @@
     "id": 3,
     "title": "Potenciometro",
     "artist": "Alcarcia",
-    "album": "En la Hemeroteca : Historia de Espirituses",
     "src": "/radio-fallback/03-potenciometro.mp3",
     "duration": 348.58
   },
   {
     "id": 4,
-    "title": "Damn Bell D'or - Marcos F en el monte Kushmore",
-    "artist": "Alcarcia",
-    "album": "En la Hemeroteca : Historia de Espirituses",
+    "title": "Marcos F en el monte Kushmore",
+    "artist": "Damn Bell D'or",
     "src": "/radio-fallback/04-damn-bell-dor-marcos-f-en-el-monte-kushmore.mp3",
     "duration": 192.52
   },
   {
     "id": 5,
-    "title": "Mambo Caníbal - Espieres Unpesao Bryant",
-    "artist": "Alcarcia",
-    "album": "En la Hemeroteca : Historia de Espirituses",
+    "title": "Espieres Unpesao Bryant",
+    "artist": "Mambo Caníbal",
     "src": "/radio-fallback/05-mambo-canibal-espieres-unpesao-bryant.mp3",
     "duration": 266.32
   },
@@ -43,7 +38,6 @@
     "id": 6,
     "title": "Historia de Espirituses",
     "artist": "Alcarcia",
-    "album": "En la Hemeroteca : Historia de Espirituses",
     "src": "/radio-fallback/06-historia-de-espirituses.mp3",
     "duration": 995.6
   }

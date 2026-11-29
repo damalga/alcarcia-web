@@ -63,6 +63,72 @@ export function getClockPosition(playlist, nowMs = Date.now()) {
   return { track: playlist[0], trackIndex: 0, offset: 0, totalDuration };
 }
 
+const CATALOG_CODE_RE = /^[A-Za-z]{1,12}[-_]?[0-9]{2,4}$/;
+const GENERIC_ARTISTS = new Set([
+  "",
+  "va",
+  "v.a.",
+  "v/a",
+  "various",
+  "various artists",
+  "alcatapes",
+  "polymorphism",
+  "polymorphism records",
+  "unknown",
+  "unknown artist",
+]);
+const VERSION_SUFFIX_RE =
+  /(^|\s)(original\s+mix|extended\s+mix|club\s+mix|radio\s+edit|dub\s+mix|vocal\s+mix|instrumental|acoustic|live|demo|vip|bonus\s+track|remaster(ed)?|re-?edit|remix|rmx|rework|dub|edit|version|mix|bootleg)$/i;
+const PART_SUFFIX_RE = /^(pt\.?|part|vol\.?|side|chapter|cap[ií]tulo)\s*[0-9ivx]+$/i;
+const DASH_SEP_RE = /\s+(?:-|–|—)\s+/;
+
+function isGenericArtist(value) {
+  const low = String(value || "").trim().toLowerCase();
+  return GENERIC_ARTISTS.has(low) || CATALOG_CODE_RE.test(low);
+}
+
+function isVersionSuffix(value) {
+  const t = String(value || "").trim();
+  return VERSION_SUFFIX_RE.test(t) || PART_SUFFIX_RE.test(t) || /^[0-9]+$/.test(t);
+}
+
+function splitDashParts(value) {
+  const str = String(value || "").trim();
+  const byDash = str.split(DASH_SEP_RE).map((s) => s.trim()).filter(Boolean);
+  if (byDash.length >= 2) return byDash;
+  const byUnderscore = str.split("_-_").map((s) => s.trim()).filter(Boolean);
+  return byUnderscore.length >= 2 ? byUnderscore : [str];
+}
+
+export function resolveArtistTitle(rawArtist, rawTitle) {
+  let artist = String(rawArtist || "").trim();
+  let title = String(rawTitle || "").trim();
+
+  // Promote embedded "Artist - Track" inside title (e.g. guest/split/VA tracks)
+  // unless the right-hand side is a mix/version/part suffix.
+  const parts = splitDashParts(title);
+  if (parts.length >= 2) {
+    const left = parts[0];
+    const rest = parts.slice(1);
+    const second = rest[0];
+    const right = rest.join(" - ");
+    if (left && right && !(parts.length === 2 && isVersionSuffix(second))) {
+      if (isGenericArtist(left)) {
+        title = right;
+      } else {
+        artist = left;
+        title = right;
+      }
+    }
+  }
+
+  if (isGenericArtist(artist)) {
+    artist = "";
+  }
+
+  return { artist, title };
+}
+
 function parseLiveStatus(payload) {
   if (!payload || typeof payload !== "object") return null;
 
@@ -72,11 +138,14 @@ function parseLiveStatus(payload) {
       ? payload.icestats.source[0]
       : payload.icestats.source;
     if (rawSource) {
-      const fullTitle = rawSource.title || rawSource.yp_currently_playing || "";
-      const parts = fullTitle.split(" - ");
+      const fullTitle = String(rawSource.title || rawSource.yp_currently_playing || "").trim();
+      const parts = splitDashParts(fullTitle);
+      const initialArtist = parts.length > 1 ? parts[0] : "";
+      const initialTitle = parts.length > 1 ? parts.slice(1).join(" - ") : fullTitle;
+      const resolved = resolveArtistTitle(initialArtist, initialTitle);
       return {
-        title: parts.length > 1 ? parts.slice(1).join(" - ").trim() : fullTitle || "Alcarcia Radio Live",
-        artist: parts.length > 1 ? parts[0].trim() : "",
+        title: resolved.title || "Alcarcia Radio Live",
+        artist: resolved.artist,
         listeners: typeof rawSource.listeners === "number" ? rawSource.listeners : null,
       };
     }
@@ -85,18 +154,20 @@ function parseLiveStatus(payload) {
   // AzuraCast /api/nowplaying format
   if (payload.now_playing?.song) {
     const song = payload.now_playing.song;
+    const resolved = resolveArtistTitle(song.artist || "", song.title || song.text || "");
     return {
-      title: song.title || song.text || "Alcarcia Radio Live",
-      artist: song.artist || "",
+      title: resolved.title || "Alcarcia Radio Live",
+      artist: resolved.artist,
       listeners: payload.listeners?.current ?? null,
     };
   }
 
   // Custom lightweight status JSON format
   if (payload.title) {
+    const resolved = resolveArtistTitle(payload.artist || "", payload.title);
     return {
-      title: payload.title,
-      artist: payload.artist || "",
+      title: resolved.title || "Alcarcia Radio Live",
+      artist: resolved.artist,
       listeners: typeof payload.listeners === "number" ? payload.listeners : null,
     };
   }
@@ -116,14 +187,7 @@ function normalizeLiveTrack(raw) {
   const rawArtist = String(raw.artist || "").trim();
   if (!rawTitle && !rawArtist) return null;
 
-  let title = rawTitle;
-  let artist = rawArtist;
-  if (!artist && rawTitle.includes(" - ")) {
-    const parts = rawTitle.split(" - ");
-    artist = parts[0].trim();
-    title = parts.slice(1).join(" - ").trim();
-  }
-
+  const { artist, title } = resolveArtistTitle(rawArtist, rawTitle);
   const duration = Number(raw.duration);
   return {
     title: title || "Alcarcia Radio Live",
@@ -195,7 +259,16 @@ export function RadioProvider({ children }) {
       .then((data) => {
         if (!active) return;
         if (Array.isArray(data)) {
-          setPlaylist(data);
+          setPlaylist(
+            data.map((item) => {
+              const resolved = resolveArtistTitle(item.artist, item.title);
+              return {
+                ...item,
+                title: resolved.title || item.title,
+                artist: resolved.artist,
+              };
+            })
+          );
         }
         setPlaylistLoaded(true);
       })

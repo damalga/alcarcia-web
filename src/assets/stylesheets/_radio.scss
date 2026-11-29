@@ -641,34 +641,37 @@
     justify-content: flex-start;
     font-family: "antoniobold";
     font-size: 1rem;
-    line-height: 1;
+    line-height: 1.2;
     color: $alien-gray;
     font-variant-numeric: tabular-nums;
 
     &:not(:has(.radio-eq)) {
-      transform: translateY(0.08em);
+      transform: translateY(0.08rem);
     }
   }
 
   &__main {
     min-width: 0;
-    line-height: 1.25;
+    font-size: 1.05rem;
+    line-height: 1.2;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    transform: translateY(0.08em);
+    transform: translateY(0.08rem);
   }
 
   &__title {
     font-family: "antonioregular";
-    font-size: 1.08rem;
+    font-size: 1.05rem;
+    line-height: 1.2;
     color: $light-gray;
   }
 
   &__sep,
   &__artist {
     font-family: "antoniolight";
-    font-size: 0.98rem;
+    font-size: 1rem;
+    line-height: 1.2;
     color: $alien-gray;
   }
 
@@ -677,14 +680,14 @@
     align-items: center;
     justify-content: flex-end;
     font-family: "antoniobold";
-    font-size: 0.82rem;
-    line-height: 1;
+    font-size: 0.85rem;
+    line-height: 1.2;
     letter-spacing: 0.08em;
     color: $alien-gray;
     text-align: right;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-    transform: translateY(0.08em);
+    transform: translateY(0.08rem);
   }
 
   &__dur {
@@ -692,13 +695,13 @@
     align-items: center;
     justify-content: flex-end;
     font-family: "antonioregular";
-    font-size: 0.92rem;
-    line-height: 1;
+    font-size: 0.95rem;
+    line-height: 1.2;
     color: $light-gray;
     text-align: right;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-    transform: translateY(0.08em);
+    transform: translateY(0.08rem);
   }
 }
 
