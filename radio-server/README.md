@@ -3,7 +3,7 @@
 Stack ligero 24/7 pensado para **ZimaBlade (Intel Celeron + Rocky Linux 9 con SELinux activo)** compartiendo `/mnt/Music` con Navidrome en modo solo lectura (`:ro,z`).
 
 ## Archivos
-- `docker-compose.yml` — Levanta `icecast` (solo en `127.0.0.1:8000`) y `liquidsoap` montando `/mnt/Music/Polymorphism` y `/mnt/Music/Alcatapes` en `:ro,z`, más un volumen compartido `radio_state` para servir `/live/tracklist.json`.
+- `docker-compose.yml` — Levanta `icecast` (solo en `127.0.0.1:8000`) y `liquidsoap` montando `/mnt/Music/Polymorphism`, `/mnt/Music/Alcatapes` y `/mnt/Music/Otros` en `:ro,z`, más un volumen compartido `radio_state` para servir `/live/tracklist.json`.
 - `Dockerfile.icecast` — Imagen mínima Alpine (~15 MB) con Icecast2 oficial + `mailcap` (MIME JSON) sin root y logs a stdout/stderr.
 - `icecast.xml` — Configuración de Icecast2 con CORS habilitado (`Access-Control-Allow-Origin: *`) para `/stream`, `/status-json.xsl` y `/live/tracklist.json`.
 - `radio.liq` — Cola aleatoria dinámica (`request.dynamic`) sobre `/music`, crossfade de 3s, metadatos artista/título, MP3 192kbps, recarga horaria ligera sin `inotify` y escritura atómica de `/state/tracklist.json` (`now_playing`, `upcoming`, `history`, `total_tracks`).

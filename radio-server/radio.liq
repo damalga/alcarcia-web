@@ -51,12 +51,13 @@ def strip_mastering_suffix(s) =
 end
 
 def strip_track_prefix(s) =
-  s = trim(s)
+  orig = clean_spaces(s)
   # Vinyl side + optional catalog code: "A1 ", "B2 - ", "A1_PM005_"
-  s = r/^[A-Da-d][0-9]+([_-][A-Za-z][A-Za-z]+[0-9]+)?(\s*-\s*|[\s._]+)/.replace(fun(_) -> "", s)
-  # Numeric track prefix: "01. ", "01 - ", "01-", "01 " (preserves "10AgeRiots", "4R5")
-  s = r/^[0-9][0-9]?(\.\s*|\s*-\s*|\s+)/.replace(fun(_) -> "", s)
-  clean_spaces(s)
+  c1 = clean_spaces(r/^[A-Da-d][0-9]+([_-][A-Za-z][A-Za-z]+[0-9]+)?(\s*-\s*|[\s._]+)/.replace(fun(_) -> "", orig))
+  s1 = if c1 != "" then c1 else orig end
+  # Numeric track prefix: "01. ", "01 - ", "01-", "01 " (preserves "10AgeRiots", "4R5", and pure numeric titles like "01.")
+  c2 = clean_spaces(r/^[0-9][0-9]?(\.\s*|\s*-\s*|\s+)/.replace(fun(_) -> "", s1))
+  if c2 != "" then c2 else s1 end
 end
 
 def is_catalog_code(s) =
@@ -74,6 +75,7 @@ def is_generic_artist(s) =
   low == "alcatapes" or
   low == "polymorphism" or
   low == "polymorphism records" or
+  low == "otros" or
   low == "unknown" or
   low == "unknown artist" or
   is_catalog_code(low)
@@ -124,19 +126,25 @@ def file_artist_title(filepath) =
     if is_catalog_code(first) and list.length(rest) >= 2 then
       {
         artist = clean_spaces(list.hd(default="", rest)),
-        title = clean_spaces(string.concat(separator=" - ", list.tl(rest)))
+        title = clean_spaces(strip_track_prefix(string.concat(separator=" - ", list.tl(rest))))
       }
     elsif is_catalog_code(first) then
       {
         artist = "",
-        title = clean_spaces(string.concat(separator=" - ", rest))
+        title = clean_spaces(strip_track_prefix(string.concat(separator=" - ", rest)))
+      }
+    elsif list.length(parts) >= 3 and r/^([A-Da-d][0-9]+|[0-9]{1,2})[\s._-]/.test(clean_spaces(list.hd(default="", list.tl(rest)))) then
+      # Bandcamp export format: "Artist - Album - 01 Track.mp3"
+      {
+        artist = first,
+        title = clean_spaces(strip_track_prefix(string.concat(separator=" - ", list.tl(rest))))
       }
     elsif list.length(parts) == 2 and is_version_suffix(second) then
       { artist = "", title = cleaned }
     else
       {
         artist = first,
-        title = clean_spaces(string.concat(separator=" - ", rest))
+        title = clean_spaces(strip_track_prefix(string.concat(separator=" - ", rest)))
       }
     end
   else
@@ -150,9 +158,9 @@ def clean_artist_title(filepath, raw_artist, raw_title) =
 
   dirty_tag = (
     raw_title == "" or
-    r/^[A-Da-d][0-9]+[\s._-]/.test(raw_artist) or
-    r/^[A-Da-d][0-9]+[\s._-]/.test(raw_title) or
-    r/^[0-9][0-9]?(\.\s*|\s*-\s*|\s+)/.test(raw_title)
+    r/^[A-Da-d][0-9]+[\s._-]\S/.test(raw_artist) or
+    r/^[A-Da-d][0-9]+[\s._-]\S/.test(raw_title) or
+    r/^[0-9][0-9]?(\.\s*|\s*-\s*|\s+)\S/.test(raw_title)
   )
 
   artist = ref("")

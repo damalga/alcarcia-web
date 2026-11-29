@@ -38,6 +38,7 @@ services:
       # Lowercase :z shares the SELinux label on Rocky Linux 9 so Navidrome keeps access to /mnt/Music
       - ${MUSIC_POLY_DIR:-/mnt/Music/Polymorphism}:/music/Polymorphism:ro,z
       - ${MUSIC_ALCATAPES_DIR:-/mnt/Music/Alcatapes}:/music/Alcatapes:ro,z
+      - ${MUSIC_OTROS_DIR:-/mnt/Music/Otros}:/music/Otros:ro,z
     command: ["/radio.liq"]
     mem_limit: 384m
 
