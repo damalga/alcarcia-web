@@ -434,21 +434,11 @@ thread.run(fast=false, every=1., write_state)
 # Dynamic shuffled queue with 1-track prefetch
 music = request.dynamic(id="alcarcia_dj", prefetch=1, retry_delay=2., next_track)
 
-# Normalize Icecast stream metadata to clean Artist + Title
-def normalize_metadata(m) =
-  cleaned = clean_artist_title(m["filename"], m["artist"], m["title"])
-  [("artist", cleaned.artist), ("title", cleaned.title)]
-end
-
-radio = metadata.map(update=true, normalize_metadata, music)
-
-# Smooth 3-second crossfade between tracks
-radio = crossfade(duration=3.0, fade_in=1.5, fade_out=1.5, radio)
-
 # Update live tracklist (now playing + upcoming + history) on every track start.
-# Hooked after the crossfade (not on the raw request source) so started_at follows
-# what is actually encoded, plus stream_delay for listener buffering.
-radio.on_track(fun(m) -> begin
+# Must stay on the request source: on Liquidsoap 2.2.5 on_track after crossfade()
+# only fires for the first track. started_at is shifted by stream_delay to account
+# for the crossfade/listener buffering.
+music.on_track(fun(m) -> begin
   fname = m["filename"]
   if fname != "" then
     if current_list() != [] then
@@ -468,6 +458,17 @@ radio.on_track(fun(m) -> begin
     mark_dirty()
   end
 end)
+
+# Normalize Icecast stream metadata to clean Artist + Title
+def normalize_metadata(m) =
+  cleaned = clean_artist_title(m["filename"], m["artist"], m["title"])
+  [("artist", cleaned.artist), ("title", cleaned.title)]
+end
+
+radio = metadata.map(update=true, normalize_metadata, music)
+
+# Smooth 3-second crossfade between tracks
+radio = crossfade(duration=3.0, fade_in=1.5, fade_out=1.5, radio)
 
 # Never drop the Icecast mount even if a file fails to decode
 radio = mksafe(radio)
