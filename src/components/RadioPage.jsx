@@ -70,7 +70,7 @@ function RadioPage({ isRadioSubdomain, onBackHome }) {
 
   const hasTrackProgress = duration > 0;
   const progressPct = hasTrackProgress ? Math.min(100, (elapsed / duration) * 100) : 0;
-  const upcomingTracks = liveUpcoming.slice(0, 9);
+  const upcomingTracks = liveUpcoming.slice(0, 4);
   const lastPlayed = liveHistory.slice(0, 1);
   const fallbackTracks = schedule.slice(0, 10);
 

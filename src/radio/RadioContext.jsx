@@ -24,8 +24,9 @@ const TRACKLIST_URL = (() => {
 const EXTERNAL_RADIO_URL = (import.meta.env.VITE_RADIO_PAGE_URL || "").trim();
 const PLAYLIST_URL = "/radio-fallback/playlist.json";
 const DEFAULT_COVER = "/img/webp/cover6.webp";
-// Must match upcoming_limit in radio-server/radio.liq
 const UPCOMING_LIMIT = 9;
+// Live view: on air + 4 upcoming + last played. Must match upcoming_limit in radio-server/radio.liq
+const LIVE_UPCOMING_LIMIT = 4;
 const HISTORY_LIMIT = 1;
 
 const RadioContext = createContext(null);
@@ -624,7 +625,7 @@ export function RadioProvider({ children }) {
     return items;
   }, [playlist, clock.trackIndex, clock.offset]);
 
-  // Compute upcoming live queue (max 9 upcoming + 1 on air = 10 total) with estimated ETAs
+  // Compute upcoming live queue (max 4 upcoming + 1 on air) with estimated ETAs
   const liveUpcoming = useMemo(() => {
     if (mode !== "live" || !liveTracklist?.upcoming?.length) return [];
     const remainingCurrent =
@@ -632,7 +633,7 @@ export function RadioProvider({ children }) {
 
     let eta = remainingCurrent;
     let canEstimate = remainingCurrent > 0;
-    return liveTracklist.upcoming.slice(0, UPCOMING_LIMIT).map((track, idx) => {
+    return liveTracklist.upcoming.slice(0, LIVE_UPCOMING_LIMIT).map((track, idx) => {
       const startsIn = canEstimate && eta > 0 ? eta : null;
       if (canEstimate && track.duration > 0) {
         eta += track.duration;

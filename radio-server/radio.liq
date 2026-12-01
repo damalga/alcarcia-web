@@ -21,8 +21,8 @@ stream_delay = float_of_string(
 )
 
 audio_exts = ["mp3", "flac", "ogg", "opus", "wav", "m4a", "aac", "aif", "aiff"]
-# Must match UPCOMING_LIMIT in src/radio/RadioContext.jsx
-upcoming_limit = 9
+# Must match LIVE_UPCOMING_LIMIT in src/radio/RadioContext.jsx
+upcoming_limit = 4
 history_limit = 1
 meta_cache_size = 32
 
