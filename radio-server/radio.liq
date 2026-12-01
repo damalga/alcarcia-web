@@ -55,8 +55,9 @@ def strip_track_prefix(s) =
   # Vinyl side + optional catalog code: "A1 ", "B2 - ", "A1_PM005_"
   c1 = clean_spaces(r/^[A-Da-d][0-9]+([_-][A-Za-z][A-Za-z]+[0-9]+)?(\s*-\s*|[\s._]+)/.replace(fun(_) -> "", orig))
   s1 = if c1 != "" then c1 else orig end
-  # Numeric track prefix: "01. ", "01 - ", "01-", "01 " (preserves "10AgeRiots", "4R5", and pure numeric titles like "01.")
-  c2 = clean_spaces(r/^[0-9][0-9]?(\.\s*|\s*-\s*|\s+)/.replace(fun(_) -> "", s1))
+  # Numeric track prefix: "1. ", "01 - ", "01-", "01 " (zero-padded only when followed by a bare space,
+  # so "4 Hero", "2 Bad Mice", "16 Bit Lolitas" or "99 Luftballons" survive; also keeps "10AgeRiots", "4R5", "01.")
+  c2 = clean_spaces(r/^([0-9]{1,2}(\.\s*|\s*-\s*)|0[0-9]\s+)/.replace(fun(_) -> "", s1))
   if c2 != "" then c2 else s1 end
 end
 
@@ -139,7 +140,8 @@ def file_artist_title(filepath) =
         artist = first,
         title = clean_spaces(strip_track_prefix(string.concat(separator=" - ", list.tl(rest))))
       }
-    elsif list.length(parts) == 2 and is_version_suffix(second) then
+    elsif list.length(parts) == 2 and is_version_suffix(second) and not r/^[0-9]{3,4}$/.test(second) then
+      # "Track - Extended Mix.mp3" has no artist; "Artist - 1999.mp3" does (year/number titles)
       { artist = "", title = cleaned }
     else
       {
@@ -160,7 +162,7 @@ def clean_artist_title(filepath, raw_artist, raw_title) =
     raw_title == "" or
     r/^[A-Da-d][0-9]+[\s._-]\S/.test(raw_artist) or
     r/^[A-Da-d][0-9]+[\s._-]\S/.test(raw_title) or
-    r/^[0-9][0-9]?(\.\s*|\s*-\s*|\s+)\S/.test(raw_title)
+    r/^([0-9]{1,2}(\.\s*|\s*-\s*)|0[0-9]\s+)\S/.test(raw_title)
   )
 
   artist = ref("")
@@ -177,13 +179,19 @@ def clean_artist_title(filepath, raw_artist, raw_title) =
 
   # If title encodes "Artist - Track" (e.g. guest/split/VA tracks),
   # promote the embedded artist unless the right-hand side is a mix/version suffix.
+  # Only "Artist - Track" or "Artist - Track - <version>" qualify: longer chains like
+  # "Track - Live at X - 2001" are ambiguous and kept as title.
   t_parts = split_dash_parts(title())
-  if list.length(t_parts) >= 2 then
+  n_parts = list.length(t_parts)
+  if n_parts >= 2 then
     left = clean_spaces(list.hd(default="", t_parts))
     rest = list.tl(t_parts)
     second = clean_spaces(list.hd(default="", rest))
+    last = clean_spaces(list.hd(default="", list.rev(t_parts)))
     right = clean_spaces(string.concat(separator=" - ", rest))
-    if left != "" and right != "" and not (list.length(t_parts) == 2 and is_version_suffix(second)) then
+    promote = (n_parts == 2 and not is_version_suffix(second)) or
+              (n_parts == 3 and is_version_suffix(last) and not is_version_suffix(second))
+    if left != "" and right != "" and promote then
       if is_generic_artist(left) then
         title := right
       else
