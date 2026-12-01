@@ -13,9 +13,18 @@ state_file = environment.get(
   "RADIO_STATE_FILE"
 )
 
+# Seconds between Liquidsoap starting a track and listeners hearing it
+# (Icecast burst-on-connect + browser buffer). Shifts started_at so the web progress bar matches the audio.
+stream_delay = float_of_string(
+  default=3.,
+  environment.get(default="3", "RADIO_STREAM_DELAY")
+)
+
 audio_exts = ["mp3", "flac", "ogg", "opus", "wav", "m4a", "aac", "aif", "aiff"]
-upcoming_limit = 4
+# Must match UPCOMING_LIMIT in src/radio/RadioContext.jsx
+upcoming_limit = 9
 history_limit = 1
+meta_cache_size = 32
 
 def is_audio_file(f) =
   if file.is_directory(f) then
@@ -222,17 +231,6 @@ def clean_artist_title(filepath, raw_artist, raw_title) =
   }
 end
 
-def build_track_meta(fname, m) =
-  cleaned = clean_artist_title(fname, m["artist"], m["title"])
-  dur = request.duration(fname) ?? 0.
-
-  {
-    title = cleaned.title,
-    artist = cleaned.artist,
-    duration = dur
-  }
-end
-
 def drop_through(target, items) =
   found = ref(false)
   rest = ref([])
@@ -246,50 +244,152 @@ def drop_through(target, items) =
   if found() then rest() else items end
 end
 
+def str_cmp(a, b) =
+  if a < b then -1 elsif a > b then 1 else 0 end
+end
+
+# Elements of sorted list `a` missing from sorted list `b` (linear merge walk, no O(n^2) list.mem)
+def sorted_diff(a, b) =
+  rest_b = ref(b)
+  out = ref([])
+  list.iter(fun(x) -> begin
+    while rest_b() != [] and list.hd(default="", rest_b()) < x do
+      rest_b := list.tl(rest_b())
+    end
+    if list.hd(default="", rest_b()) != x then
+      out := [x, ...out()]
+    end
+  end, a)
+  out()
+end
+
 library_files = ref([])
 total_tracks = ref(0)
 queue = ref([])
 in_flight = ref([])
+current_file = ref("")
 current_list = ref([])
 history_list = ref([])
+pending_added = ref([])
+pending_removed = ref([])
+state_dirty = ref(true)
+meta_cache = ref([])
 
-def refresh_library() =
-  files = scan_music()
-  library_files := files
-  total_tracks := list.length(files)
-  log("Loaded #{total_tracks()} audio tracks from /music")
+def mark_dirty() =
+  state_dirty := true
 end
 
+# Rescan /music. Files added/removed since the previous scan are handed to the
+# player thread (applied in next_track) so new music enters the current cycle
+# instead of waiting for the whole shuffled library to finish.
+def refresh_library() =
+  files = list.sort(str_cmp, scan_music())
+  old = library_files()
+  library_files := files
+  total_tracks := list.length(files)
+  if old != [] then
+    added = sorted_diff(files, old)
+    removed = sorted_diff(old, files)
+    if added != [] then
+      pending_added := list.append(pending_added(), added)
+    end
+    if removed != [] then
+      pending_removed := list.append(pending_removed(), removed)
+    end
+    log("Library rescan: #{total_tracks()} tracks (+#{list.length(added)} / -#{list.length(removed)})")
+  else
+    log("Loaded #{total_tracks()} audio tracks from /music")
+  end
+  mark_dirty()
+end
+
+def apply_library_changes() =
+  added = pending_added()
+  removed = pending_removed()
+  if added != [] or removed != [] then
+    pending_added := []
+    pending_removed := []
+    q = if removed == [] then queue() else list.filter(fun(f) -> not list.mem(f, removed), queue()) end
+    queue := if added == [] then q else list.shuffle(list.append(q, added)) end
+  end
+end
+
+# Append a new shuffled cycle when the queue runs low. Tracks still pending or
+# on air from the current cycle go to the end of the next one, so the cycle
+# boundary never repeats a track back-to-back.
 def ensure_queue() =
   if list.length(queue()) < upcoming_limit + 4 then
-    if list.length(library_files()) == 0 then
+    if library_files() == [] then
       refresh_library()
     end
-    if list.length(library_files()) > 0 then
-      queue := list.append(queue(), list.shuffle(library_files()))
+    lib = library_files()
+    if lib != [] then
+      # Last few tracks before the boundary (at most half the library, so small
+      # libraries still have "fresh" tracks to open the next cycle with)
+      lib_len = list.length(lib)
+      hold_n = if lib_len / 2 < upcoming_limit + 4 then lib_len / 2 else upcoming_limit + 4 end
+      tail = [current_file(), ...list.append(in_flight(), queue())]
+      recent = list.prefix(hold_n, list.rev(tail))
+      fresh = list.filter(fun(f) -> not list.mem(f, recent), lib)
+      held = list.filter(fun(f) -> list.mem(f, recent), lib)
+      next_cycle =
+        if fresh == [] then
+          list.shuffle(lib)
+        else
+          list.append(list.shuffle(fresh), list.shuffle(held))
+        end
+      queue := list.append(queue(), next_cycle)
     end
   end
 end
 
-def write_state_async() =
-  cur_snap = current_list()
-  upcoming_files = list.prefix(upcoming_limit, list.append(in_flight(), queue()))
-  hist_snap = history_list()
-  total_snap = total_tracks()
+def build_track_meta(fname) =
+  m = file.metadata(fname)
+  cleaned = clean_artist_title(fname, m["artist"], m["title"])
+  dur = request.duration(fname) ?? 0.
 
-  thread.run(fun() -> begin
-    upcoming_entries = list.map(fun(fname) -> begin
-      m = file.metadata(fname)
-      build_track_meta(fname, m)
-    end, upcoming_files)
+  {
+    title = cleaned.title,
+    artist = cleaned.artist,
+    duration = dur
+  }
+end
+
+# Small LRU so upcoming tracks are not re-decoded for duration on every state write
+def get_meta(fname) =
+  found = ref(false)
+  value = ref({title = "", artist = "", duration = 0.})
+  list.iter(fun(e) -> begin
+    if not found() and fst(e) == fname then
+      found := true
+      value := snd(e)
+    end
+  end, meta_cache())
+  if found() then
+    value()
+  else
+    meta = build_track_meta(fname)
+    meta_cache := list.prefix(meta_cache_size, [(fname, meta), ...meta_cache()])
+    meta
+  end
+end
+
+# Single serialized writer: callers only flag the state as dirty, so writes never
+# race on the tmp file and an older snapshot can never overwrite a newer one.
+def write_state() =
+  if state_dirty() then
+    state_dirty := false
+    cur_snap = current_list()
+    upcoming_files = list.prefix(upcoming_limit, list.append(in_flight(), queue()))
+    upcoming_entries = list.map(get_meta, upcoming_files)
 
     j = json()
-    if list.length(cur_snap) > 0 then
+    if cur_snap != [] then
       j.add("now_playing", list.hd(cur_snap))
     end
     j.add("upcoming", upcoming_entries)
-    j.add("history", hist_snap)
-    j.add("total_tracks", total_snap)
+    j.add("history", history_list())
+    j.add("total_tracks", total_tracks())
     j.add("updated_at", time())
 
     try
@@ -303,12 +403,13 @@ def write_state_async() =
     catch err do
       log("Could not write live tracklist state: #{err}")
     end
-  end)
+  end
 end
 
 def next_track() =
+  apply_library_changes()
   ensure_queue()
-  if list.length(queue()) == 0 then
+  if queue() == [] then
     null()
   else
     fname = list.hd(default="", queue())
@@ -318,7 +419,7 @@ def next_track() =
     else
       in_flight := list.append(in_flight(), [fname])
       ensure_queue()
-      write_state_async()
+      mark_dirty()
       request.create(fname)
     end
   end
@@ -327,32 +428,11 @@ end
 # Initial library scan & hourly lightweight refresh (no inotify watches on ZimaBlade)
 refresh_library()
 ensure_queue()
-write_state_async()
-thread.run(every=3600., refresh_library)
+thread.run(fast=false, delay=3600., every=3600., refresh_library)
+thread.run(fast=false, every=1., write_state)
 
 # Dynamic shuffled queue with 1-track prefetch
 music = request.dynamic(id="alcarcia_dj", prefetch=1, retry_delay=2., next_track)
-
-# Update live tracklist JSON (now playing + upcoming + server history) on every track start
-music.on_track(fun(m) -> begin
-  fname = m["filename"]
-  if fname != "" then
-    if list.length(current_list()) > 0 then
-      prev = list.hd(current_list())
-      history_list := list.prefix(history_limit, [prev, ...history_list()])
-    end
-
-    in_flight := drop_through(fname, in_flight())
-    meta = build_track_meta(fname, m)
-    current_list := [{
-      title = meta.title,
-      artist = meta.artist,
-      duration = meta.duration,
-      started_at = time()
-    }]
-    write_state_async()
-  end
-end)
 
 # Normalize Icecast stream metadata to clean Artist + Title
 def normalize_metadata(m) =
@@ -364,6 +444,30 @@ radio = metadata.map(update=true, normalize_metadata, music)
 
 # Smooth 3-second crossfade between tracks
 radio = crossfade(duration=3.0, fade_in=1.5, fade_out=1.5, radio)
+
+# Update live tracklist (now playing + upcoming + history) on every track start.
+# Hooked after the crossfade (not on the raw request source) so started_at follows
+# what is actually encoded, plus stream_delay for listener buffering.
+radio.on_track(fun(m) -> begin
+  fname = m["filename"]
+  if fname != "" then
+    if current_list() != [] then
+      prev = list.hd(current_list())
+      history_list := list.prefix(history_limit, [prev, ...history_list()])
+    end
+
+    in_flight := drop_through(fname, in_flight())
+    current_file := fname
+    meta = get_meta(fname)
+    current_list := [{
+      title = meta.title,
+      artist = meta.artist,
+      duration = meta.duration,
+      started_at = time() + stream_delay
+    }]
+    mark_dirty()
+  end
+end)
 
 # Never drop the Icecast mount even if a file fails to decode
 radio = mksafe(radio)

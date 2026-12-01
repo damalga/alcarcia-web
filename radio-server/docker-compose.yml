@@ -1,4 +1,13 @@
 services:
+  # One-shot: make the shared state volume writable by Liquidsoap and readable by
+  # Icecast regardless of which container created the volume first.
+  radio-state-init:
+    image: alpine:3.21
+    command: ["sh", "-c", "chmod 1777 /state"]
+    volumes:
+      - radio_state:/state:rw,z
+    restart: "no"
+
   icecast:
     build:
       context: .
@@ -28,10 +37,14 @@ services:
     container_name: alcarcia-liquidsoap
     restart: unless-stopped
     depends_on:
+      radio-state-init:
+        condition: service_completed_successfully
       icecast:
         condition: service_healthy
     environment:
       ICECAST_SOURCE_PASSWORD: ${ICECAST_SOURCE_PASSWORD:-CHANGE_ME_SOURCE_PASSWORD}
+      # Seconds of listener buffering compensated in tracklist.json started_at
+      RADIO_STREAM_DELAY: ${RADIO_STREAM_DELAY:-3}
     volumes:
       - ./radio.liq:/radio.liq:ro,z
       - radio_state:/state:rw,z
