@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { formatTime, useRadio } from "../radio/RadioContext";
 
 function formatClockTime(timestampMs) {
@@ -53,7 +54,11 @@ function RadioPage({ isRadioSubdomain, onBackHome }) {
     togglePlay,
     setVolume,
     toggleMute,
+    registerViewer,
   } = useRadio();
+
+  // Keep the live tracklist polling while this page is open, even if paused
+  useEffect(() => registerViewer(), [registerViewer]);
 
   const homeHref = isRadioSubdomain
     ? typeof window !== "undefined" &&

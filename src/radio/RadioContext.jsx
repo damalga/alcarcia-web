@@ -24,6 +24,7 @@ const TRACKLIST_URL = (() => {
 const EXTERNAL_RADIO_URL = (import.meta.env.VITE_RADIO_PAGE_URL || "").trim();
 const PLAYLIST_URL = "/radio-fallback/playlist.json";
 const DEFAULT_COVER = "/img/webp/cover6.webp";
+// Must match upcoming_limit in radio-server/radio.liq
 const UPCOMING_LIMIT = 9;
 const HISTORY_LIMIT = 1;
 
@@ -63,70 +64,14 @@ export function getClockPosition(playlist, nowMs = Date.now()) {
   return { track: playlist[0], trackIndex: 0, offset: 0, totalDuration };
 }
 
-const CATALOG_CODE_RE = /^[A-Za-z]{1,12}[-_]?[0-9]{2,4}$/;
-const GENERIC_ARTISTS = new Set([
-  "",
-  "va",
-  "v.a.",
-  "v/a",
-  "various",
-  "various artists",
-  "alcatapes",
-  "polymorphism",
-  "polymorphism records",
-  "unknown",
-  "unknown artist",
-]);
-const VERSION_SUFFIX_RE =
-  /(^|\s)(original\s+mix|extended\s+mix|club\s+mix|radio\s+edit|dub\s+mix|vocal\s+mix|instrumental|acoustic|live|demo|vip|bonus\s+track|remaster(ed)?|re-?edit|remix|rmx|rework|dub|edit|version|mix|bootleg)$/i;
-const PART_SUFFIX_RE = /^(pt\.?|part|vol\.?|side|chapter|cap[ií]tulo)\s*[0-9ivx]+$/i;
-const DASH_SEP_RE = /\s+(?:-|–|—)\s+/;
-
-function isGenericArtist(value) {
-  const low = String(value || "").trim().toLowerCase();
-  return GENERIC_ARTISTS.has(low) || CATALOG_CODE_RE.test(low);
-}
-
-function isVersionSuffix(value) {
-  const t = String(value || "").trim();
-  return VERSION_SUFFIX_RE.test(t) || PART_SUFFIX_RE.test(t) || /^[0-9]+$/.test(t);
-}
-
-function splitDashParts(value) {
-  const str = String(value || "").trim();
-  const byDash = str.split(DASH_SEP_RE).map((s) => s.trim()).filter(Boolean);
-  if (byDash.length >= 2) return byDash;
-  const byUnderscore = str.split("_-_").map((s) => s.trim()).filter(Boolean);
-  return byUnderscore.length >= 2 ? byUnderscore : [str];
-}
-
-export function resolveArtistTitle(rawArtist, rawTitle) {
-  let artist = String(rawArtist || "").trim();
-  let title = String(rawTitle || "").trim();
-
-  // Promote embedded "Artist - Track" inside title (e.g. guest/split/VA tracks)
-  // unless the right-hand side is a mix/version/part suffix.
-  const parts = splitDashParts(title);
-  if (parts.length >= 2) {
-    const left = parts[0];
-    const rest = parts.slice(1);
-    const second = rest[0];
-    const right = rest.join(" - ");
-    if (left && right && !(parts.length === 2 && isVersionSuffix(second))) {
-      if (isGenericArtist(left)) {
-        title = right;
-      } else {
-        artist = left;
-        title = right;
-      }
-    }
-  }
-
-  if (isGenericArtist(artist)) {
-    artist = "";
-  }
-
-  return { artist, title };
+// Artist/title cleanup lives only in radio-server/radio.liq. The browser trusts
+// what the server sends: re-running the heuristics here was not idempotent and
+// chopped titles containing several " - " separators.
+function splitArtistTitle(full) {
+  const str = String(full || "").trim();
+  const idx = str.indexOf(" - ");
+  if (idx <= 0) return { artist: "", title: str };
+  return { artist: str.slice(0, idx).trim(), title: str.slice(idx + 3).trim() };
 }
 
 function parseLiveStatus(payload) {
@@ -138,11 +83,10 @@ function parseLiveStatus(payload) {
       ? payload.icestats.source[0]
       : payload.icestats.source;
     if (rawSource) {
-      const fullTitle = String(rawSource.title || rawSource.yp_currently_playing || "").trim();
-      const parts = splitDashParts(fullTitle);
-      const initialArtist = parts.length > 1 ? parts[0] : "";
-      const initialTitle = parts.length > 1 ? parts.slice(1).join(" - ") : fullTitle;
-      const resolved = resolveArtistTitle(initialArtist, initialTitle);
+      // Liquidsoap pushes "Artist - Title" as a single Icecast song string
+      const resolved = rawSource.artist
+        ? { artist: String(rawSource.artist).trim(), title: String(rawSource.title || "").trim() }
+        : splitArtistTitle(rawSource.title || rawSource.yp_currently_playing || "");
       return {
         title: resolved.title || "Alcarcia Radio Live",
         artist: resolved.artist,
@@ -154,7 +98,9 @@ function parseLiveStatus(payload) {
   // AzuraCast /api/nowplaying format
   if (payload.now_playing?.song) {
     const song = payload.now_playing.song;
-    const resolved = resolveArtistTitle(song.artist || "", song.title || song.text || "");
+    const resolved = song.title
+      ? { artist: String(song.artist || "").trim(), title: String(song.title).trim() }
+      : splitArtistTitle(song.text);
     return {
       title: resolved.title || "Alcarcia Radio Live",
       artist: resolved.artist,
@@ -164,7 +110,10 @@ function parseLiveStatus(payload) {
 
   // Custom lightweight status JSON format
   if (payload.title) {
-    const resolved = resolveArtistTitle(payload.artist || "", payload.title);
+    const resolved = {
+      artist: String(payload.artist || "").trim(),
+      title: String(payload.title).trim(),
+    };
     return {
       title: resolved.title || "Alcarcia Radio Live",
       artist: resolved.artist,
@@ -183,11 +132,10 @@ function toTimestampMs(val) {
 
 function normalizeLiveTrack(raw) {
   if (!raw || typeof raw !== "object") return null;
-  const rawTitle = String(raw.title || "").trim();
-  const rawArtist = String(raw.artist || "").trim();
-  if (!rawTitle && !rawArtist) return null;
+  const title = String(raw.title || "").trim();
+  const artist = String(raw.artist || "").trim();
+  if (!title && !artist) return null;
 
-  const { artist, title } = resolveArtistTitle(rawArtist, rawTitle);
   const duration = Number(raw.duration);
   return {
     title: title || "Alcarcia Radio Live",
@@ -239,6 +187,23 @@ export function RadioProvider({ children }) {
   const [liveMeta, setLiveMeta] = useState(null);
   const [liveTracklist, setLiveTracklist] = useState(null);
   const [sessionLiveHistory, setSessionLiveHistory] = useState([]);
+  const [viewers, setViewers] = useState(0);
+  const [pageVisible, setPageVisible] = useState(
+    () => typeof document === "undefined" || !document.hidden
+  );
+
+  // Components showing the live tracklist (RadioPage) register themselves so the
+  // provider keeps polling while they are mounted even if audio is paused.
+  const registerViewer = useCallback(() => {
+    setViewers((v) => v + 1);
+    return () => setViewers((v) => Math.max(0, v - 1));
+  }, []);
+
+  useEffect(() => {
+    const onVisibility = () => setPageVisible(!document.hidden);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
 
   useEffect(() => {
     playingRef.current = isPlaying;
@@ -259,16 +224,7 @@ export function RadioProvider({ children }) {
       .then((data) => {
         if (!active) return;
         if (Array.isArray(data)) {
-          setPlaylist(
-            data.map((item) => {
-              const resolved = resolveArtistTitle(item.artist, item.title);
-              return {
-                ...item,
-                title: resolved.title || item.title,
-                artist: resolved.artist,
-              };
-            })
-          );
+          setPlaylist(data);
         }
         setPlaylistLoaded(true);
       })
@@ -292,6 +248,11 @@ export function RadioProvider({ children }) {
     }, 1000);
     return () => window.clearInterval(id);
   }, []);
+
+  // Keep polling while someone listens (also in background tabs, for lock-screen
+  // metadata) or while the radio page is open and visible. Otherwise only take a
+  // one-shot snapshot so idle visitors don't hit the home server every 8 s.
+  const shouldPoll = mode === "live" && (isPlaying || (viewers > 0 && pageVisible));
 
   // Poll live Icecast/AzuraCast status & Liquidsoap tracklist JSON when in live mode
   useEffect(() => {
@@ -323,13 +284,12 @@ export function RadioProvider({ children }) {
           const parsed = parseLiveStatus(json);
           if (!parsed) return;
           setLiveMeta(parsed);
-          setSessionLiveHistory((prev) => {
-            const key = `${parsed.artist} — ${parsed.title}`;
-            if (prev[0]?.key === key) return prev;
-            // Track changed on Icecast: immediately refresh server queue/history
-            pollTracklist();
-            return [{ key, ...parsed, startedAt: Date.now() }, ...prev].slice(0, HISTORY_LIMIT + 1);
-          });
+          const key = `${parsed.artist} — ${parsed.title}`;
+          setSessionLiveHistory((prev) =>
+            prev[0]?.key === key
+              ? prev
+              : [{ key, ...parsed, startedAt: Date.now() }, ...prev].slice(0, HISTORY_LIMIT + 1)
+          );
         })
         .catch(() => {
           // Keep last known metadata silently
@@ -342,12 +302,17 @@ export function RadioProvider({ children }) {
     };
 
     pollAll();
+    if (!shouldPoll) {
+      return () => {
+        active = false;
+      };
+    }
     const id = window.setInterval(pollAll, 8000);
     return () => {
       active = false;
       window.clearInterval(id);
     };
-  }, [mode]);
+  }, [mode, shouldPoll]);
 
   const clock = useMemo(() => getClockPosition(playlist, nowTick), [playlist, nowTick]);
 
@@ -708,6 +673,7 @@ export function RadioProvider({ children }) {
       liveUpcoming,
       liveHistory,
       liveTotalTracks: liveTracklist?.totalTracks ?? null,
+      registerViewer,
       isPlaying,
       isLoading,
       error,
@@ -736,6 +702,7 @@ export function RadioProvider({ children }) {
       liveMeta,
       liveUpcoming,
       liveHistory,
+      registerViewer,
       isPlaying,
       isLoading,
       error,
