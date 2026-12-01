@@ -7,7 +7,9 @@ RUN apk add --no-cache icecast mailcap \
     && chown -R icecast:icecast /var/log/icecast \
     && chmod 1777 /usr/share/icecast/web/live
 
+COPY icecast-entrypoint.sh /usr/local/bin/icecast-entrypoint.sh
+
 USER icecast
 EXPOSE 8000
 
-CMD ["sh", "-c", "sed -e \"s|CHANGE_ME_SOURCE_PASSWORD|${ICECAST_SOURCE_PASSWORD}|g\" -e \"s|CHANGE_ME_RELAY_PASSWORD|${ICECAST_RELAY_PASSWORD}|g\" -e \"s|CHANGE_ME_ADMIN_PASSWORD|${ICECAST_ADMIN_PASSWORD}|g\" /etc/icecast.xml.tpl > /tmp/icecast.xml && exec icecast -c /tmp/icecast.xml"]
+CMD ["/usr/local/bin/icecast-entrypoint.sh"]
