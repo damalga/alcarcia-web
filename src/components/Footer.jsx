@@ -1,10 +1,5 @@
 const SOCIAL_LINKS = [
   {
-    href: "https://github.com/damalga/alcarcia-web",
-    title: "alcarcia-web source code on GitHub",
-    label: "GitHub",
-  },
-  {
     href: "https://alcatapes.bandcamp.com/",
     title: "Alcarcia on Bandcamp",
     label: "Bandcamp",
@@ -20,9 +15,9 @@ const SOCIAL_LINKS = [
     label: "Discogs",
   },
   {
-    href: "https://bsky.app/profile/alcarciandamalga.bsky.social",
-    title: "Alcarcia on Bluesky",
-    label: "Bluesky",
+    href: "https://github.com/damalga/alcarcia-web",
+    title: "alcarcia-web source code on GitHub",
+    label: "GitHub",
   },
 ];
 

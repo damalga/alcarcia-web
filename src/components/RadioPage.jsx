@@ -95,7 +95,7 @@ function RadioPage({ isRadioSubdomain, onBackHome }) {
             <span className="radio-page__mode-text">
               {mode === "live"
                 ? `LIVE STREAM${listeners !== null ? ` · ${listeners} LISTENING` : ""}`
-                : "24/7 ARCHIVE ROTATION"}
+                : "24/7 ARCHIVE LOOP"}
             </span>
           </p>
           <h1>Alcaradio</h1>
@@ -192,7 +192,7 @@ function RadioPage({ isRadioSubdomain, onBackHome }) {
               <span className="radio-tracklist__summary">
                 {hasLiveTracklist
                   ? liveTotalTracks
-                    ? `${liveTotalTracks} TRACKS IN ROTATION`
+                    ? `${liveTotalTracks} TRACKS IN LOOP`
                     : `${upcomingTracks.length + 1} IN QUEUE`
                   : "LIVE STREAM"}
               </span>
@@ -278,7 +278,7 @@ function RadioPage({ isRadioSubdomain, onBackHome }) {
         ) : (
           <section className="radio-tracklist">
             <div className="radio-tracklist__head">
-              <h3>TRACKLIST &amp; ROTATION</h3>
+              <h3>TRACKLIST &amp; LOOP</h3>
               <span className="radio-tracklist__summary">
                 {playlist.length} TRACKS · {formatTime(totalDuration)} LOOP
               </span>
