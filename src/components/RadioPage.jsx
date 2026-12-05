@@ -188,7 +188,7 @@ function RadioPage({ isRadioSubdomain, onBackHome }) {
         {mode === "live" ? (
           <section className="radio-tracklist">
             <div className="radio-tracklist__head">
-              <h3>ON AIR &amp; UP NEXT</h3>
+              <h3>ON AIR</h3>
               <span className="radio-tracklist__summary">
                 {hasLiveTracklist
                   ? liveTotalTracks
@@ -216,28 +216,37 @@ function RadioPage({ isRadioSubdomain, onBackHome }) {
                   {duration > 0 ? formatTime(duration) : "LIVE"}
                 </span>
               </li>
-
-              {upcomingTracks.map((track, idx) => (
-                <li
-                  key={`up-${idx}-${track.artist}-${track.title}`}
-                  className="radio-track"
-                >
-                  <span className="radio-track__num">
-                    {String(idx + 2).padStart(2, "0")}
-                  </span>
-
-                  {renderTrackLine(track.title, track.artist)}
-
-                  <span className="radio-track__eta">
-                    {track.startsIn ? `+${formatTime(track.startsIn)}` : "UP NEXT"}
-                  </span>
-
-                  <span className="radio-track__dur">
-                    {track.duration > 0 ? formatTime(track.duration) : "—"}
-                  </span>
-                </li>
-              ))}
             </ol>
+
+            {upcomingTracks.length > 0 && (
+              <>
+                <div className="radio-tracklist__subhead">
+                  <h4>UP NEXT</h4>
+                </div>
+                <ol className="radio-tracklist__items">
+                  {upcomingTracks.map((track, idx) => (
+                    <li
+                      key={`up-${idx}-${track.artist}-${track.title}`}
+                      className="radio-track"
+                    >
+                      <span className="radio-track__num">
+                        {String(idx + 1).padStart(2, "0")}
+                      </span>
+
+                      {renderTrackLine(track.title, track.artist)}
+
+                      <span className="radio-track__eta">
+                        {track.startsIn ? `+${formatTime(track.startsIn)}` : "UP NEXT"}
+                      </span>
+
+                      <span className="radio-track__dur">
+                        {track.duration > 0 ? formatTime(track.duration) : "—"}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            )}
 
             {lastPlayed.length > 0 && (
               <>
