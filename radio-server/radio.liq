@@ -70,8 +70,9 @@ def strip_track_prefix(s) =
   if c2 != "" then c2 else s1 end
 end
 
+# Require at least 2 letters so single-letter artist aliases like "Z-3003" are not treated as catalog codes
 def is_catalog_code(s) =
-  r/^[A-Za-z]{1,12}[-_]?[0-9]{2,4}$/.test(trim(s))
+  r/^[A-Za-z]{2,12}[-_]?[0-9]{2,4}$/.test(trim(s))
 end
 
 def is_generic_artist(s) =

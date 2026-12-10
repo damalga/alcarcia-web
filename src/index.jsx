@@ -49,6 +49,10 @@ function App() {
   }, []);
 
   useEffect(() => {
+    document.title = onRadioPage ? "Alcaradio" : "Alcarcia";
+  }, [onRadioPage]);
+
+  useEffect(() => {
     const onPop = () => setOnRadioPage(isRadioRoute());
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
