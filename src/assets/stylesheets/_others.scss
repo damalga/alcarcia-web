@@ -1,8 +1,11 @@
 @use "colors" as *;
 
 aside.others {
-    width: 25%;
-    vertical-align: top;
+    .other-images {
+        position: sticky;
+        /* a ras de la barra de radio (.alcarcia-radio): 2.75rem + borde 0.04rem */
+        top: 2.8rem;
+    }
     .download-cover-letter {
         position: absolute;
         top: 12.8rem;
@@ -27,7 +30,7 @@ aside.others {
                 contrast(97%);
         }
     }
-    > div {
+    .cover-letter-section {
         position: relative;
         .bg-other {
             width: 100%;
@@ -35,26 +38,25 @@ aside.others {
     }
     /*Other-tracks*/
     .other-tracks {
-        .other-tracks-txt {
-            border-bottom: $light-gray solid 0.05rem;
-            .other-tracks-title {
-                padding: 1rem;
-                border-top: 0.04rem solid $light-gray;
-                border-bottom: 0.04rem solid $light-gray;
-            }
-            .other-tracks-list {
-                padding: 1rem;
-                .other-track {
-                    margin-bottom: 0.8rem;
-                    &:last-child {
-                        margin-bottom: 0;
-                    }
+        border-bottom: $light-gray solid 0.04rem;
+        .other-tracks-title {
+            padding: 1rem;
+            border-top: 0.04rem solid $light-gray;
+            border-bottom: 0.04rem solid $light-gray;
+        }
+        .other-tracks-list {
+            padding: 1rem;
+            .other-track {
+                margin-bottom: 0.8rem;
+                &:last-child {
+                    margin-bottom: 0;
                 }
             }
         }
     }
     /*Images*/
     .images-carousel {
+        border-bottom: $mid-gray solid 0.04rem;
         h4.images-title {
             padding: 1rem;
             border-bottom: 0.04rem solid $light-gray;

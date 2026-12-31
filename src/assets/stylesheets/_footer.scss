@@ -3,21 +3,9 @@
 footer {
   width: 100%;
   display: flex;
-  .support,
-  .contact,
-  .rrss {
-    padding: 2rem 1rem;
-  }
-  .support,
-  .contact {
-    display: inline-block;
-  }
-  .support {
-    width: 50%;
-    border-right: $light-gray solid 0.05rem;
-  }
   .rrss {
     width: 100%;
+    padding: 2rem 1rem;
     .rrss-list {
       display: flex;
       flex-wrap: wrap;

@@ -1,12 +1,14 @@
 @use "colors" as *;
 
 main {
-  section.releases,
-  aside.others {
-    display: inline-block;
+  /* grid stretch: el aside alcanza la altura de la columna de releases.
+     Imprescindible para que .other-images (sticky) tenga recorrido */
+  display: grid;
+  grid-template-columns: 75% 25%;
+  section.design {
+    grid-column: 1 / -1;
   }
   section.releases {
-    width: 75%;
     .release {
       width: 27%;
       display: table-cell;
@@ -85,21 +87,69 @@ main {
         }
       }
     }
-    > .release:last-child {
-      display: inline-block;
+    > .release-group-title {
+      display: block;
+      clear: both;
+      width: 100%;
+      padding: 1rem;
+      border-top: 0.04rem solid $light-gray;
+      border-right: 0.04rem solid $light-gray;
+      border-bottom: 0.04rem solid $light-gray;
+    }
+    /* releases a ancho completo (featured invertida, In Groups y V.A.):
+       portada y texto al 50%, tracklist con scroll si desborda */
+    > .release.release--wide,
+    > .release.release--reverse {
+      display: flex;
       width: 100%;
       border-bottom-color: transparent;
-      img,
-      .release-txt {
-        width: 50%;
-        display: inline-block;
-      }
-      img {
-        border-bottom: 0;
-        border-right: 0.04rem solid $light-gray;
-      }
+      /* hover pinta la caja completa (el resto de lados vienen del hover base) */
       &:hover {
         border-bottom-color: $light-gray;
+      }
+      > a,
+      > .release-txt {
+        display: block;
+        width: 50%;
+      }
+      > a img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-bottom: 0;
+      }
+      > .release-txt {
+        display: flex;
+        flex-direction: column;
+        aspect-ratio: 1 / 1; // misma altura que la portada (cuadrada)
+        overflow: hidden;
+        .tracklist {
+          flex: 1;
+          min-height: 0;
+          overflow-y: auto;
+          scrollbar-width: thin;
+          scrollbar-color: $alca-yellow $mid-gray;
+          &::-webkit-scrollbar {
+            width: 8px;
+          }
+          &::-webkit-scrollbar-track {
+            background: $mid-gray;
+          }
+          &::-webkit-scrollbar-thumb {
+            background: $alca-yellow;
+            border-radius: 4px;
+          }
+        }
+      }
+    }
+    > .release.release--wide > a img {
+      border-right: 0.04rem solid $light-gray;
+    }
+    > .release.release--reverse {
+      flex-direction: row-reverse;
+      > a img {
+        border-left: 0.04rem solid $light-gray;
       }
     }
   }

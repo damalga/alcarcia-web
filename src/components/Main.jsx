@@ -1,4 +1,4 @@
-import Other from './Other';
+import { CoverLetter, OtherTracks } from './Other';
 import Design from './Design';
 import Releases from './Releases';
 import Images from './Images';
@@ -11,8 +11,11 @@ function Main() {
       </section>
 
       <aside className='others'>
-        <Other/>
-        <Images/>
+        <CoverLetter/>
+        <div className='other-images'>
+          <OtherTracks/>
+          <Images/>
+        </div>
       </aside>
 
       <section className='design'>
