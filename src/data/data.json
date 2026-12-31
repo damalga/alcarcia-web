@@ -1,100 +1,106 @@
 [
   {
-    "id": 1,
-    "linkRelease": "https://illegalalienrecords.bandcamp.com/album/bossob-ep",
-    "linkColor": "alien-gray",
-    "cover": "/img/webp/cover1.webp",
-    "title": "BoSsOb",
-    "linkLabel": "https://illegalalienrecords.bandcamp.com",
-    "label": "Illegal Alien Records",
-    "cat": "IAR213 (Digital)",
-    "date": "2018",
+    "id": 7,
+    "section": "featured",
+    "linkRelease": "https://alcatapes.bandcamp.com/album/remordimientos-previos-a-la-liberaci-n-del-enjambre-de-drones-aut-nomos",
+    "linkColor": "alca-yellow",
+    "cover": "/img/webp/cover7.webp",
+    "title": "Remordimientos previos a la liberación del enjambre de drones autónomos",
+    "linkLabel": "https://alcatapes.bandcamp.com/music",
+    "label": "ALCATAPES",
+    "cat": "Digital",
+    "date": "2026",
     "tracklist": [
-      { "title": "BoS", "link": "https://illegalalienrecords.bandcamp.com/track/alcarcia-bos" },
-      { "title": "sOb", "link": "https://illegalalienrecords.bandcamp.com/track/alcarcia-sob" },
+      { "title": "Corte 1", "link": "https://alcatapes.bandcamp.com/track/corte-1" },
+      { "title": "Corte 2", "link": "https://alcatapes.bandcamp.com/track/corte-2" },
+      { "title": "Corte 3", "link": "https://alcatapes.bandcamp.com/track/corte-3" },
+      { "title": "Corte 4", "link": "https://alcatapes.bandcamp.com/track/corte-4" },
+      { "title": "Corte 5", "link": "https://alcatapes.bandcamp.com/track/corte-5" },
+      { "title": "Corte 6", "link": "https://alcatapes.bandcamp.com/track/corte-6" },
+      { "title": "Corte 7", "link": "https://alcatapes.bandcamp.com/track/corte-7" },
+      { "title": "Corte 8", "link": "https://alcatapes.bandcamp.com/track/corte-8" },
+      { "title": "Corte 9", "link": "https://alcatapes.bandcamp.com/track/corte-9" },
+      { "title": "Cortes 1-9 (Live)", "link": "https://alcatapes.bandcamp.com/track/cortes-1-9-live" }
+    ]
+  },
+  {
+    "id": 6,
+    "section": "solo",
+    "linkRelease": "https://alcatapes.bandcamp.com/album/en-la-hemeroteca-historia-de-espirituses-minialbum-2025",
+    "linkColor": "alca-yellow",
+    "cover": "/img/webp/cover6.webp",
+    "title": "En la Hemeroteca : Historia de Espirituses",
+    "linkLabel": "https://alcatapes.bandcamp.com/",
+    "label": "ALCATAPES",
+    "cat": "ALCATAPE03 (Digital)",
+    "date": "2025",
+    "tracklist": [
       {
-        "title": "BoS (Corvum Hypnotic Version)",
-        "link": "https://illegalalienrecords.bandcamp.com/track/alcarcia-bos-corvum-hypnotic-version"
+        "title": "No te para naider",
+        "link": "https://alcatapes.bandcamp.com/track/no-te-para-naider"
       },
       {
-        "title": "sOb (A Thousand Details Remix)",
-        "link": "https://illegalalienrecords.bandcamp.com/track/alcarcia-sob-a-thousand-details-remix"
+        "title": "Ayer estava mal",
+        "link": "https://alcatapes.bandcamp.com/track/ayer-estava-mal"
+      },
+      {
+        "title": "Potenciometro",
+        "link": "https://alcatapes.bandcamp.com/track/potenciometro"
+      },
+      {
+        "title": "Damn Bell D'or - Marcos F en el monte Kushmore",
+        "link": "https://alcatapes.bandcamp.com/track/damn-bell-dor-marcos-f-en-el-monte-kushmore-deathgrips-exmilitary-test-without-the-sad-junko"
+      },
+      {
+        "title": "Mambo Caníbal - Espieres Unpesao Bryant",
+        "link": "https://alcatapes.bandcamp.com/track/mambo-can-bal-espieres-unpesao-bryant"
+      },
+      {
+        "title": "Historia de Espirituses",
+        "link": "https://alcatapes.bandcamp.com/track/historia-de-espirituses"
+      },
+      {
+        "title": "Capitulo2promesa4 (Bandcamp Bonus track)"
       }
     ]
   },
   {
-    "id": 2,
-    "linkRelease": "https://polymorphism.bandcamp.com/album/leafy-plains-of-incoherence-between-shadows-until-dawn-pm001",
-    "linkColor": "poly-red",
-    "cover": "/img/webp/cover2.webp",
-    "title": "Leafy plains of incoherence between shadows until dawn",
-    "linkLabel": "https://polymorphism.bandcamp.com",
-    "label": "Polymorphism Records",
-    "cat": "PM001 (Vinyl & Digital)",
-    "date": "2019",
+    "id": 5,
+    "section": "in-groups",
+    "linkRelease": "https://globoffcorp.bandcamp.com/album/pretensiones-varias-e-inequ-vocas-falacias",
+    "linkColor": "glob-green",
+    "cover": "/img/webp/cover5.webp",
+    "title": "Mambo Caníbal - Pretensiones varias e inequívocas falacias",
+    "linkLabel": "https://globoffcorp.bandcamp.com/music",
+    "label": "Global Offensive Corporation",
+    "cat": "Tested Resources 003 (Digital)",
+    "date": "2024",
     "tracklist": [
-      { "title": "Plain 1", "link": "https://polymorphism.bandcamp.com/track/plain-1" },
-      { "title": "Plain 2", "link": "https://polymorphism.bandcamp.com/track/plain-2" },
-      { "title": "Plain 3", "link": "https://polymorphism.bandcamp.com/track/plain-3" },
-      { "title": "Plain 4", "link": "https://polymorphism.bandcamp.com/track/plain-4" },
       {
-        "title": "Plain 1 (Hector MAD remix)",
-        "link": "https://polymorphism.bandcamp.com/track/plain-1-hector-mad-remix"
+        "title": "01.",
+        "link": "https://globoffcorp.bandcamp.com/track/1"
       },
       {
-        "title": "Plain 2 (Solarmental remix)",
-        "link": "https://polymorphism.bandcamp.com/track/plain-2-solarmental-remix"
+        "title": "02.",
+        "link": "https://globoffcorp.bandcamp.com/track/2"
       },
       {
-        "title": "Plain 3 (Neri J MAD remix)",
-        "link": "https://polymorphism.bandcamp.com/track/plain-3-neri-j-remix"
-      },
-      { "title": "Plain 4 (JLTZ remix)", "link": "https://polymorphism.bandcamp.com/track/plain-4-jltz-remix" }
-    ]
-  },
-  {
-    "id": 3,
-    "linkRelease": "https://alcatapes.bandcamp.com/album/magia-a-la-luz-de-bajo-consumo",
-    "linkColor": "alca-yellow",
-    "cover": "/img/webp/cover3.webp",
-    "title": "Magia a la luz de bajo consumo",
-    "linkLabel": "https://alcatapes.bandcamp.com/music",
-    "label": "ALCATAPES",
-    "cat": "ALCATAPE01 (Cassette & Digital)",
-    "date": "2020",
-    "tracklist": [
-      { "title": "X Lewisham Way", "link": "https://alcatapes.bandcamp.com/track/x-lewisham-way" },
-      { "title": "Wilhelminaplein X", "link": "https://alcatapes.bandcamp.com/track/wilhelminaplein-x" },
-      {
-        "title": "A Space Asoke Ratchada X",
-        "link": "https://alcatapes.bandcamp.com/track/a-space-asoke-ratchada-x"
-      },
-      { "title": "Colombia X", "link": "https://alcatapes.bandcamp.com/track/colombia-x" },
-      { "title": "Fehrbelliner Straße X", "link": "https://alcatapes.bandcamp.com/track/fehrbelliner-stra-e-x" },
-      {
-        "title": "X Lewisham Way (Marcos F Remix)",
-        "link": "https://alcatapes.bandcamp.com/track/x-lewisham-way-marcos-f-remix"
+        "title": "03.",
+        "link": "https://globoffcorp.bandcamp.com/track/3"
       },
       {
-        "title": "Wilhelminaplein X (Aware Rework)",
-        "link": "https://alcatapes.bandcamp.com/track/wilhelminaplein-x-aware-rework"
+        "title": "04.",
+        "link": "https://globoffcorp.bandcamp.com/track/4"
       },
       {
-        "title": "A Space Asoke Ratchada X (Xnx Rmx)",
-        "link": "https://alcatapes.bandcamp.com/track/a-space-asoke-ratchada-x-xnx-rmx"
-      },
-      {
-        "title": "Colombia X (Eduardo Dito Version)",
-        "link": "https://alcatapes.bandcamp.com/track/colombia-x-eduardo-dito-version"
-      },
-      {
-        "title": "Fehrbelliner Straße X (Ruben Montesco Remix)",
-        "link": "https://alcatapes.bandcamp.com/track/fehrbelliner-stra-e-x-ruben-montesco-remix"
+        "title": "05.",
+        "link": "https://globoffcorp.bandcamp.com/track/5"
       }
     ]
   },
   {
     "id": 4,
+    "section": "va",
     "linkRelease": "https://alcatapes.bandcamp.com/album/cualquier-parecido-con-la-coincidencia-es-mera-casualidad-alcatape02",
     "linkColor": "alca-yellow",
     "cover": "/img/webp/cover4.webp",
@@ -120,8 +126,14 @@
         "title": "Rise Black - Carne Cruda",
         "link": "https://alcatapes.bandcamp.com/track/rise-black-carne-cruda"
       },
-      { "title": "TeZ - SKANF", "link": "https://alcatapes.bandcamp.com/track/tez-skanf" },
-      { "title": "4R5 - Dirty Spring", "link": "https://alcatapes.bandcamp.com/track/4r5-dirty-spring" },
+      {
+        "title": "TeZ - SKANF",
+        "link": "https://alcatapes.bandcamp.com/track/tez-skanf"
+      },
+      {
+        "title": "4R5 - Dirty Spring",
+        "link": "https://alcatapes.bandcamp.com/track/4r5-dirty-spring"
+      },
       {
         "title": "Balfa - mod cy V3 [Initmix]",
         "link": "https://alcatapes.bandcamp.com/track/balfa-mod-cy-v3-initmix"
@@ -134,8 +146,14 @@
         "title": "Aware - Yadernaya Depresiya",
         "link": "https://alcatapes.bandcamp.com/track/aware-yadernaya-depresiya"
       },
-      { "title": "Antwood - Trust no 1", "link": "https://alcatapes.bandcamp.com/track/antwood-trust-no-1" },
-      { "title": "JLTZ - Carousel", "link": "https://alcatapes.bandcamp.com/track/jltz-carousel" },
+      {
+        "title": "Antwood - Trust no 1",
+        "link": "https://alcatapes.bandcamp.com/track/antwood-trust-no-1"
+      },
+      {
+        "title": "JLTZ - Carousel",
+        "link": "https://alcatapes.bandcamp.com/track/jltz-carousel"
+      },
       {
         "title": "Dj Ventolin - Composition Notebook",
         "link": "https://alcatapes.bandcamp.com/track/dj-ventolin-composition-notebook"
@@ -144,7 +162,10 @@
         "title": "Mova - Bark to the one who deserves",
         "link": "https://alcatapes.bandcamp.com/track/mova-bark-to-the-one-who-deserves"
       },
-      { "title": "10AgeRiots - Psyberia", "link": "https://alcatapes.bandcamp.com/track/10ageriots-psyberia" },
+      {
+        "title": "10AgeRiots - Psyberia",
+        "link": "https://alcatapes.bandcamp.com/track/10ageriots-psyberia"
+      },
       {
         "title": "Elijah Weed - Another World",
         "link": "https://alcatapes.bandcamp.com/track/elijah-weed-another-world"
@@ -168,50 +189,133 @@
     ]
   },
   {
-    "id": 5,
-    "linkRelease": "https://globoffcorp.bandcamp.com/album/pretensiones-varias-e-inequ-vocas-falacias",
-    "linkColor": "glob-green",
-    "cover": "/img/webp/cover5.webp",
-    "title": "Mambo Caníbal - Pretensiones varias e inequívocas falacias",
-    "linkLabel": "https://globoffcorp.bandcamp.com/music",
-    "label": "Global Offensive Corporation",
-    "cat": "Tested Resources 003 (Digital)",
-    "date": "2024",
+    "id": 3,
+    "section": "solo",
+    "linkRelease": "https://alcatapes.bandcamp.com/album/magia-a-la-luz-de-bajo-consumo",
+    "linkColor": "alca-yellow",
+    "cover": "/img/webp/cover3.webp",
+    "title": "Magia a la luz de bajo consumo",
+    "linkLabel": "https://alcatapes.bandcamp.com/music",
+    "label": "ALCATAPES",
+    "cat": "ALCATAPE01 (Cassette & Digital)",
+    "date": "2020",
     "tracklist": [
-      { "title": "01.", "link": "https://globoffcorp.bandcamp.com/track/1" },
-      { "title": "02.", "link": "https://globoffcorp.bandcamp.com/track/2" },
-      { "title": "03.", "link": "https://globoffcorp.bandcamp.com/track/3" },
-      { "title": "04.", "link": "https://globoffcorp.bandcamp.com/track/4" },
-      { "title": "05.", "link": "https://globoffcorp.bandcamp.com/track/5" }
+      {
+        "title": "X Lewisham Way",
+        "link": "https://alcatapes.bandcamp.com/track/x-lewisham-way"
+      },
+      {
+        "title": "Wilhelminaplein X",
+        "link": "https://alcatapes.bandcamp.com/track/wilhelminaplein-x"
+      },
+      {
+        "title": "A Space Asoke Ratchada X",
+        "link": "https://alcatapes.bandcamp.com/track/a-space-asoke-ratchada-x"
+      },
+      {
+        "title": "Colombia X",
+        "link": "https://alcatapes.bandcamp.com/track/colombia-x"
+      },
+      {
+        "title": "Fehrbelliner Straße X",
+        "link": "https://alcatapes.bandcamp.com/track/fehrbelliner-stra-e-x"
+      },
+      {
+        "title": "X Lewisham Way (Marcos F Remix)",
+        "link": "https://alcatapes.bandcamp.com/track/x-lewisham-way-marcos-f-remix"
+      },
+      {
+        "title": "Wilhelminaplein X (Aware Rework)",
+        "link": "https://alcatapes.bandcamp.com/track/wilhelminaplein-x-aware-rework"
+      },
+      {
+        "title": "A Space Asoke Ratchada X (Xnx Rmx)",
+        "link": "https://alcatapes.bandcamp.com/track/a-space-asoke-ratchada-x-xnx-rmx"
+      },
+      {
+        "title": "Colombia X (Eduardo Dito Version)",
+        "link": "https://alcatapes.bandcamp.com/track/colombia-x-eduardo-dito-version"
+      },
+      {
+        "title": "Fehrbelliner Straße X (Ruben Montesco Remix)",
+        "link": "https://alcatapes.bandcamp.com/track/fehrbelliner-stra-e-x-ruben-montesco-remix"
+      }
     ]
   },
   {
-    "id": 6,
-    "linkRelease": "https://alcatapes.bandcamp.com/album/en-la-hemeroteca-historia-de-espirituses-minialbum-2025",
-    "linkColor": "alca-yellow",
-    "cover": "/img/webp/cover6.webp",
-    "title": "En la Hemeroteca : Historia de Espirituses",
-    "linkLabel": "https://alcatapes.bandcamp.com/",
-    "label": "ALCATAPES",
-    "cat": "ALCATAPE03 (Digital)",
-    "date": "2025",
+    "id": 2,
+    "section": "solo",
+    "linkRelease": "https://polymorphism.bandcamp.com/album/leafy-plains-of-incoherence-between-shadows-until-dawn-pm001",
+    "linkColor": "poly-red",
+    "cover": "/img/webp/cover2.webp",
+    "title": "Leafy plains of incoherence between shadows until dawn",
+    "linkLabel": "https://polymorphism.bandcamp.com",
+    "label": "Polymorphism Records",
+    "cat": "PM001 (Vinyl & Digital)",
+    "date": "2019",
     "tracklist": [
-      { "title": "No te para naider", "link": "https://alcatapes.bandcamp.com/track/no-te-para-naider" },
-      { "title": "Ayer estava mal", "link": "https://alcatapes.bandcamp.com/track/ayer-estava-mal" },
-      { "title": "Potenciometro", "link": "https://alcatapes.bandcamp.com/track/potenciometro" },
       {
-        "title": "Damn Bell D'or - Marcos F en el monte Kushmore",
-        "link": "https://alcatapes.bandcamp.com/track/damn-bell-dor-marcos-f-en-el-monte-kushmore-deathgrips-exmilitary-test-without-the-sad-junko"
+        "title": "Plain 1",
+        "link": "https://polymorphism.bandcamp.com/track/plain-1"
       },
       {
-        "title": "Mambo Caníbal - Espieres Unpesao Bryant",
-        "link": "https://alcatapes.bandcamp.com/track/mambo-can-bal-espieres-unpesao-bryant"
+        "title": "Plain 2",
+        "link": "https://polymorphism.bandcamp.com/track/plain-2"
       },
       {
-        "title": "Historia de Espirituses",
-        "link": "https://alcatapes.bandcamp.com/track/historia-de-espirituses"
+        "title": "Plain 3",
+        "link": "https://polymorphism.bandcamp.com/track/plain-3"
       },
-      { "title": "Capitulo2promesa4 (Bandcamp Bonus track)" }
+      {
+        "title": "Plain 4",
+        "link": "https://polymorphism.bandcamp.com/track/plain-4"
+      },
+      {
+        "title": "Plain 1 (Hector MAD remix)",
+        "link": "https://polymorphism.bandcamp.com/track/plain-1-hector-mad-remix"
+      },
+      {
+        "title": "Plain 2 (Solarmental remix)",
+        "link": "https://polymorphism.bandcamp.com/track/plain-2-solarmental-remix"
+      },
+      {
+        "title": "Plain 3 (Neri J MAD remix)",
+        "link": "https://polymorphism.bandcamp.com/track/plain-3-neri-j-mad-remix"
+      },
+      {
+        "title": "Plain 4 (JLTZ remix)",
+        "link": "https://polymorphism.bandcamp.com/track/plain-4-jltz-remix"
+      }
+    ]
+  },
+  {
+    "id": 1,
+    "section": "solo",
+    "linkRelease": "https://illegalalienrecords.bandcamp.com/album/bossob-ep",
+    "linkColor": "alien-gray",
+    "cover": "/img/webp/cover1.webp",
+    "title": "BoSsOb",
+    "linkLabel": "https://illegalalienrecords.bandcamp.com",
+    "label": "Illegal Alien Records",
+    "cat": "IAR213 (Digital)",
+    "date": "2018",
+    "tracklist": [
+      {
+        "title": "BoS",
+        "link": "https://illegalalienrecords.bandcamp.com/track/alcarcia-bos"
+      },
+      {
+        "title": "sOb",
+        "link": "https://illegalalienrecords.bandcamp.com/track/alcarcia-sob"
+      },
+      {
+        "title": "BoS (Corvum Hypnotic Version)",
+        "link": "https://illegalalienrecords.bandcamp.com/track/alcarcia-bos-corvum-hypnotic-version"
+      },
+      {
+        "title": "sOb (A Thousand Details Remix)",
+        "link": "https://illegalalienrecords.bandcamp.com/track/alcarcia-sob-a-thousand-details-remix"
+      }
     ]
   }
 ]

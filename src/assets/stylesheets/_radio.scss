@@ -94,7 +94,10 @@
   width: 100%;
   min-height: 2.75rem;
   background-color: $mid-gray;
-  border-bottom: $light-gray solid 0.05rem;
+  /* la línea sobre la barra es suya: al quedar sticky queda enmarcada
+     (el border-bottom de .section-1 se eliminó para no duplicarla) */
+  border-top: $light-gray solid 0.04rem;
+  border-bottom: $light-gray solid 0.04rem;
 
   .radio-controls,
   .radio-info,
@@ -104,7 +107,7 @@
   }
 
   .radio-controls {
-    border-right: $light-gray solid 0.05rem;
+    border-right: $light-gray solid 0.04rem;
     flex-shrink: 0;
 
     .radio-play-btn {
@@ -320,7 +323,7 @@
     flex-shrink: 0;
     gap: 0.55rem;
     padding: 0.6rem 1rem;
-    border-left: $light-gray solid 0.05rem;
+    border-left: $light-gray solid 0.04rem;
   }
 }
 
@@ -337,7 +340,7 @@
 
       h1 {
         border-right: none;
-        border-left: $light-gray solid 0.05rem;
+        border-left: $light-gray solid 0.04rem;
         text-align: right;
       }
 
@@ -370,7 +373,7 @@
     min-width: 10%;
     flex-shrink: 0;
     padding: 1rem;
-    border-right: $light-gray solid 0.05rem;
+    border-right: $light-gray solid 0.04rem;
     font-family: "antoniobold";
     font-size: 1rem;
     letter-spacing: 0.06em;
@@ -394,7 +397,7 @@
 .radio-deck {
   display: flex;
   align-items: stretch;
-  border-bottom: $light-gray solid 0.05rem;
+  border-bottom: $light-gray solid 0.04rem;
 
   &__info {
     flex: 1;
@@ -440,7 +443,7 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border: $alca-yellow solid 0.05rem;
+    border: $alca-yellow solid 0.04rem;
     background: $alca-yellow;
     color: $dark-gray;
     font-family: "antoniobold";
@@ -510,7 +513,7 @@
     height: 6px;
     width: 100%;
     background: rgba(244, 244, 244, 0.14);
-    border: rgba(244, 244, 244, 0.25) solid 0.05rem;
+    border: rgba(244, 244, 244, 0.25) solid 0.04rem;
     overflow: hidden;
   }
 
@@ -549,7 +552,7 @@
     justify-content: space-between;
     gap: 1rem;
     padding: 1rem;
-    border-bottom: $light-gray solid 0.05rem;
+    border-bottom: $light-gray solid 0.04rem;
     background: $dark-gray;
 
     h3,
@@ -572,7 +575,7 @@
   }
 
   &__subhead {
-    border-top: $light-gray solid 0.05rem;
+    border-top: $light-gray solid 0.04rem;
     padding: 0.9rem 1rem;
   }
 
@@ -606,7 +609,7 @@
   align-items: center;
   gap: 1rem;
   padding: 0.9rem 1rem;
-  border-bottom: rgba(244, 244, 244, 0.2) solid 0.05rem;
+  border-bottom: rgba(244, 244, 244, 0.2) solid 0.04rem;
 
   &:last-child {
     border-bottom: none;
@@ -707,7 +710,7 @@
 
 .radio-history {
   padding: 1rem 1.25rem;
-  border-bottom: $light-gray solid 0.05rem;
+  border-bottom: $light-gray solid 0.04rem;
   background: rgba(200, 20, 20, 0.08);
 
   h4 {
@@ -727,7 +730,7 @@
       justify-content: space-between;
       gap: 1rem;
       padding: 0.35rem 0;
-      border-bottom: rgba(244, 244, 244, 0.12) solid 0.05rem;
+      border-bottom: rgba(244, 244, 244, 0.12) solid 0.04rem;
 
       &.is-current span {
         color: $alca-yellow;

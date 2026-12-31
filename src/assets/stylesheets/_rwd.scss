@@ -25,8 +25,8 @@
         }
     }
     main {
+        grid-template-columns: 65% 35%;
         section.releases {
-            width: 65%;
             .release {
                 width: 100%;
                 display: inline-block;
@@ -49,23 +49,30 @@
                     }
                 }
             }
-            > .release:last-child {
+            /* wide y reverse apilan en columna: portada arriba, texto debajo,
+               sin scroll interno */
+            > .release.release--wide,
+            > .release.release--reverse {
                 display: flex;
                 flex-direction: column;
-                border-bottom: 0;
-                img{
-                    border-right: 0;
-                    border-bottom: 0.04rem solid $light-gray;
-                }
-                img,
-                .release-txt {
+                > a,
+                > .release-txt {
                     width: 100%;
                     display: block;
                 }
+                > a img {
+                    border-right: 0;
+                    border-left: 0;
+                    border-bottom: 0.04rem solid $light-gray;
+                }
+                > .release-txt {
+                    aspect-ratio: auto;
+                    overflow: visible;
+                    .tracklist {
+                        overflow: visible;
+                    }
+                }
             }
-        }
-        aside.others{
-            width: 35%;
         }
         .design{
             .design-container{
@@ -116,9 +123,10 @@
         }
     }
     main {
+        grid-template-columns: 100%;
         section.releases,
         aside.others {
-            border-top: $light-gray solid 0.05rem;
+            border-top: $light-gray solid 0.04rem;
             width: 100%;
             display: inline-block;
         }
@@ -133,27 +141,12 @@
             }
         }
         aside.others {
-            >div {
-                .download-cover-letter{
-                    top: 20rem;
-                }
-                .others-txt {
-                    margin-top: 0;
-                }
+            .other-images {
+                position: static;
             }
-        }
-        .support{
-            padding: 0;
-            .support-container{
-                flex-direction: column;
-                .thanks-container,
-                .damalga-container{
-                    width: 100%;
-                    padding: 1rem;
-                }
-                .thanks-container{
-                    border-bottom: $light-gray solid 0.05rem;
-                    padding-bottom: 1rem;
+            > div {
+                .download-cover-letter {
+                    top: 20rem;
                 }
             }
         }
@@ -170,7 +163,7 @@
             display: block;
             h1 {
                 width: 100%;
-                border-bottom: $light-gray solid .05rem;
+                border-bottom: $light-gray solid 0.04rem;
                 border-right: none;
             }
             p {
@@ -186,9 +179,7 @@
             }
             h2.releases-title{
                 border-right: none;
-                border-bottom: #F4F4F4 solid 0.05rem;
-            }
-            .contact{
+                border-bottom: #F4F4F4 solid 0.04rem;
             }
         }
     }
@@ -205,14 +196,6 @@
     }
     footer {
         display: block;
-        .support,
-        .rrss {
-            width: 100%;
-            border-right: 0;
-        }
-        .support {
-            border-bottom: $light-gray solid .05rem;
-        }
     }
     .alcarcia-radio {
         flex-wrap: nowrap;
