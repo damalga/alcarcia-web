@@ -85,7 +85,7 @@ function RadioPage({ isRadioSubdomain, onBackHome }) {
       <header className="radio-page__header">
         <section className="section-1">
           <a href={homeHref} className="radio-page__back" onClick={handleBack}>
-            ← ALCARCIA.COM
+            <span className="radio-page__back-arrow" aria-hidden="true">{"◀\uFE0E"}</span>ALCARCIA.COM
           </a>
           <p className="radio-page__mode">
             <span

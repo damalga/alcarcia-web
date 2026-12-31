@@ -337,6 +337,9 @@
   &__header {
     .section-1 {
       align-items: stretch;
+      /* el border-bottom genérico de header .section-1 se eliminó en la home
+         (lo pinta la barra de radio); aquí no hay barra: se mantiene */
+      border-bottom: $light-gray solid 0.04rem;
 
       h1 {
         border-right: none;
@@ -380,6 +383,12 @@
     text-decoration: none;
     color: $light-gray;
     white-space: nowrap;
+
+    .radio-page__back-arrow {
+      font-size: 0.7em;
+      margin-right: 0.35rem;
+      transform: translateY(-0.16em);
+    }
 
     &:hover {
       background: $alca-yellow;
